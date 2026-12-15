@@ -64,6 +64,25 @@ const ROUTES = {
           {letters:['Ayin'],reverse:true}],
 };
 
+/* Traditional Hebrew numerals — the letters are the numbers.
+   Units א–ט, tens י–צ, hundreds ק–ת (500–900 תק–תתק).
+   15 and 16 take the avoidance forms טו / טז, never יה / יו.
+   Punctuation as in printed Tanakh numbering: a lone letter takes
+   geresh (א׳), a longer numeral takes gershayim before its last
+   letter (ט״ו, כ״ד, ס״ז). Covers 1–999; Genesis needs 1–67. */
+function hebrewNumeral(n) {
+  if (!Number.isInteger(n) || n < 1 || n > 999) return '';
+  const ones = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+  const tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+  const hundreds = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק'];
+  let s = hundreds[Math.floor(n / 100)];
+  const r = n % 100;
+  if (r === 15) s += 'טו';
+  else if (r === 16) s += 'טז';
+  else s += tens[Math.floor(r / 10)] + ones[r % 10];
+  return s.length === 1 ? s + '׳' : s.slice(0, -1) + '״' + s.slice(-1);
+}
+
 const $ = (s) => document.querySelector(s);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bare = (he) => he.replace(/[֑-ׇֽֿׁׂׅׄ]/g, '');
@@ -150,9 +169,9 @@ function render(chapter) {
   $('#chapter').value = String(current);
   $('#prev').disabled = current === 1;
   $('#next').disabled = current === 50;
-  let html = `<h2>Genesis ${current}</h2>`;
+  let html = `<h2>Genesis ${current} <span class="chap-he" lang="he" dir="rtl">${hebrewNumeral(current)}</span></h2>`;
   data.verses.forEach((verse, i) => {
-    html += `<p class="verse"><span class="vnum">${i + 1}</span>`;
+    html += `<p class="verse"><span class="vnum">${i + 1}<span class="vnum-he" lang="he" dir="rtl" aria-hidden="true">${hebrewNumeral(i + 1)}</span></span>`;
     for (const seg of verse.segments) {
       if (seg.length === 1 || !seg[1]) html += esc(seg[0]);
       else html += `<button type="button" class="name" data-en="${esc(seg[1])}" data-he="${esc(seg[2])}" aria-label="${esc(seg[1])} — open the Tree of Life"><span class="he" dir="rtl">${esc(seg[2])}</span> ${esc(seg[0])}</button>`;
@@ -172,7 +191,7 @@ $('#reader').addEventListener('click', (e) => {
   if (btn) openName(btn.dataset.en, btn.dataset.he);
 });
 const sel = $('#chapter');
-for (let i = 1; i <= 50; i++) sel.insertAdjacentHTML('beforeend', `<option value="${i}">${i}</option>`);
+for (let i = 1; i <= 50; i++) sel.insertAdjacentHTML('beforeend', `<option value="${i}">${i} · ${hebrewNumeral(i)}</option>`);
 sel.addEventListener('change', () => render(Number(sel.value)));
 $('#prev').addEventListener('click', () => render(current - 1));
 $('#next').addEventListener('click', () => render(current + 1));

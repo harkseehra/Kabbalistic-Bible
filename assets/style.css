@@ -241,7 +241,8 @@ h1, h2, h3 {
 }
 .chapsel select {
   min-height: 48px;
-  font-family: var(--font-heading);
+  /* Teko carries the digits; Frank Ruhl Libre the Hebrew numeral. */
+  font-family: var(--font-heading), var(--font-hebrew);
   font-size: var(--t-lg);
   font-weight: 600;
   padding: 0.45rem 0.8rem;
@@ -305,6 +306,17 @@ h1, h2, h3 {
   font-weight: 600;
   margin: 0 0 var(--space-4);
 }
+/* Hebrew numeral beside the English chapter number — the letters
+   are the numbers, in the Hebrew colour, a step quieter. */
+.chap-he {
+  font-family: var(--font-hebrew);
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--hebrew-color);
+  letter-spacing: 0;
+  margin-left: 0.4em;
+  white-space: nowrap;
+}
 .verse {
   max-width: 31rem;
   margin-bottom: 1.5rem;
@@ -319,6 +331,16 @@ h1, h2, h3 {
   color: var(--ink-dim);
   margin-right: 0.5em;
   letter-spacing: 0;
+  white-space: nowrap;
+}
+/* Hebrew verse numeral beside the English one, slightly larger so
+   the letters read at superscript size. */
+.vnum-he {
+  font-family: var(--font-hebrew);
+  font-size: 1.25em;
+  color: var(--hebrew-color);
+  letter-spacing: 0;
+  margin-left: 0.4em;
 }
 
 /* Names: chips in the line — soft tint at rest, press feedback from
@@ -538,9 +560,10 @@ h1, h2, h3 {
   }
   .chapsel { gap: 9px; font-size: 1rem; }
   .chapsel select {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     min-height: 48px;
-    padding: 8px 14px;
+    /* Room for "50 · נ׳" without crowding the prev/next buttons. */
+    padding: 8px 10px;
   }
   #theme-toggle {
     top: auto;
@@ -558,7 +581,7 @@ h1, h2, h3 {
     font-size: 1.1875rem;
     line-height: 1.8;
   }
-  .vnum { margin-right: 0.65em; }
+  .vnum { font-size: 0.58em; margin-right: 0.7em; }
   .name {
     padding: 7px 8px;
     margin: -7px 2px;
