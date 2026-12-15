@@ -13,4 +13,4 @@ Text: Sefaria (JPS English, pointed Hebrew), fetched at build time by
 `tools/build.py`, which writes `assets/data.js`. Letter data follows
 Sefer Yetzirah as carried on Kabbalistic Meditations.
 
-Design: sister app to Kabbalistic Meditations — same tokens, type, header, chips, cards, day/night and motion (one ease-out), mobile-first.
+Design: sister app to Kabbalistic Meditations — same tokens, type, header, chips, cards, day/night and motion (one ease-out), mobile-first. The Tree sheet is the original Meditations mobile Tree copied faithfully (1640×5790, scribal glyphs, divine names, body parts, Zohar colours, gates dimming the rest, numbered badges, amber routes). The day/night toggle lives in the header, never over the text.

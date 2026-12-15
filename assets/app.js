@@ -33,28 +33,68 @@ const GLYPH2NAME = {};
 for (const [name, r] of Object.entries(LETTERS)) GLYPH2NAME[r.glyph] = name;
 Object.assign(GLYPH2NAME, {'ך':'Kaf','ם':'Mem','ן':'Nun','ף':'Peh','ץ':'Tzadi'});
 
-/* Tree paths (letter: sefirah — sefirah), as drawn on Kabbalistic Meditations. */
-const PATHS = {
-  He:['Keter','Chakhmah'], Vav:['Keter','Binah'], Dalet:['Keter','Tiferet'],
-  Shin:['Binah','Chakhmah'], Gimel:['Binah','Gevurah'], Kuf:['Binah','Chesed'],
-  Ayin:['Binah','Tiferet'], Bet:['Chakhmah','Chesed'], Zayin:['Chakhmah','Gevurah'],
-  Tet:['Chakhmah','Tiferet'], Alef:['Gevurah','Chesed'], Tzadi:['Gevurah','Tiferet'],
-  Peh:['Gevurah','Hod'], Chet:['Chesed','Tiferet'], Kaf:['Chesed','Netzach'],
-  Yud:['Tiferet','Netzach'], Samekh:['Tiferet','Hod'], Resh:['Tiferet','Yesod'],
-  Mem:['Netzach','Hod'], Nun:['Netzach','Yesod'], Lamed:['Hod','Yesod'],
-  Tav:['Yesod','Malkhut'],
+/* ---- The Tree of Life: original MOBILE diagram, copied faithfully
+   from Kabbalistic Meditations tree-of-life.astro (mobileTreeSvg) —
+   viewBox 1640x5790, pillars 580 apart, circles r180, Da'at 150
+   dashed, glyphs at the same t along their paths. Not desktop
+   scaled down. ---- */
+const RADIUS = 180;
+const DAAT_RADIUS = 150;
+const MOBILE_NODES = {
+  Keter:{x:820,y:375}, Binah:{x:240,y:975}, Chakhmah:{x:1400,y:975},
+  Daat:{x:820,y:1762.5}, Gevurah:{x:240,y:2550}, Chesed:{x:1400,y:2550},
+  Tiferet:{x:820,y:3000}, Hod:{x:240,y:3900}, Netzach:{x:1400,y:3900},
+  Yesod:{x:820,y:4575}, Malkhut:{x:820,y:5550},
 };
-const SEFIROT = {
-  Keter:[180,42,'כֶּתֶר'], Binah:[62,116,'בִּינָה'], Chakhmah:[298,116,'חָכְמָה'],
-  Daat:[180,190,'דַּעַת'], Gevurah:[62,268,'גְּבוּרָה'], Chesed:[298,268,'חֶסֶד'],
-  Tiferet:[180,318,'תִּפְאֶרֶת'], Hod:[62,408,'הוֹד'], Netzach:[298,408,'נֶצַח'],
-  Yesod:[180,478,'יְסוֹד'], Malkhut:[180,566,'מַלְכוּת'],
-};
-/* Zohar tints inside the circles, as on Kabbalistic Meditations;
-   the rest of the drawing takes the theme through CSS tokens. */
-const SEF_CLASS = {Chesed:'sef-chesed', Gevurah:'sef-gevurah', Tiferet:'sef-tiferet', Malkhut:'sef-malkhut'};
+/* 22 paths as drawn; t = glyph position along path (original). */
+const PATHS = [
+  {letter:'He',from:'Keter',to:'Chakhmah',t:0.5},
+  {letter:'Vav',from:'Keter',to:'Binah',t:0.5},
+  {letter:'Dalet',from:'Keter',to:'Tiferet',t:0.678},
+  {letter:'Shin',from:'Binah',to:'Chakhmah',t:0.5},
+  {letter:'Gimel',from:'Binah',to:'Gevurah',t:0.75},
+  {letter:'Kuf',from:'Binah',to:'Chesed',t:0.28},
+  {letter:'Ayin',from:'Binah',to:'Tiferet',t:0.4},
+  {letter:'Bet',from:'Chakhmah',to:'Chesed',t:0.75},
+  {letter:'Zayin',from:'Chakhmah',to:'Gevurah',t:0.28},
+  {letter:'Tet',from:'Chakhmah',to:'Tiferet',t:0.4},
+  {letter:'Alef',from:'Gevurah',to:'Chesed',t:0.5},
+  {letter:'Tzadi',from:'Gevurah',to:'Tiferet',t:0.5},
+  {letter:'Peh',from:'Gevurah',to:'Hod',t:0.5},
+  {letter:'Chet',from:'Chesed',to:'Tiferet',t:0.5},
+  {letter:'Kaf',from:'Chesed',to:'Netzach',t:0.5},
+  {letter:'Yud',from:'Tiferet',to:'Netzach',t:0.5},
+  {letter:'Samekh',from:'Tiferet',to:'Hod',t:0.5},
+  {letter:'Resh',from:'Tiferet',to:'Yesod',t:0.29},
+  {letter:'Mem',from:'Netzach',to:'Hod',t:0.5},
+  {letter:'Nun',from:'Netzach',to:'Yesod',t:0.5},
+  {letter:'Lamed',from:'Hod',to:'Yesod',t:0.5},
+  {letter:'Tav',from:'Yesod',to:'Malkhut',t:0.5},
+];
+const PATH_BY_LETTER = Object.fromEntries(PATHS.map((q) => [q.letter, q]));
+function pathDir(q) {
+  const a = MOBILE_NODES[q.from], b = MOBILE_NODES[q.to];
+  return b.y === a.y ? 'horiz' : b.x === a.x ? 'vert' : 'diag';
+}
+/* Sefirot: pointed Hebrew (prayer rows), body part inside circle
+   (Patach Eliyahu), divine name only where the map gives one,
+   Zohar 1:15a colours only on Chesed/Gevurah/Tiferet/Malkhut. */
+const SEFIROT = [
+  {name:'Keter',pointed:'כֶּתֶר',body:'Crown of Kingship'},
+  {name:'Chakhmah',pointed:'חָכְמָה',body:'brain'},
+  {name:'Binah',pointed:'בִּינָה',body:'heart'},
+  {name:'Chesed',pointed:'חֶסֶד',body:'right arm',colour:'chesed',divine:{name:'El',pointed:'אֵל'}},
+  {name:'Gevurah',pointed:'גְּבוּרָה',body:'left arm',colour:'gevurah',divine:{name:'Elohim',pointed:'אֱלֹהִים'}},
+  {name:'Tiferet',pointed:'תִּפְאֶרֶת',body:'torso',colour:'tiferet',divine:{name:'YHWH',pointed:'יְהוָה'}},
+  {name:'Netzach',pointed:'נֶצַח',body:'right thigh',divine:{name:'YHWH Tzvaot',pointed:'יְהוָה צְבָאוֹת'}},
+  {name:'Hod',pointed:'הוֹד',body:'left thigh',divine:{name:'Elohim Tzvaot',pointed:'אֱלֹהִים צְבָאוֹת'}},
+  {name:'Yesod',pointed:'יְסוֹד',body:'culmination',divine:{name:'Shaddai',pointed:'שַׁדַּי'}},
+  {name:'Malkhut',pointed:'מַלְכוּת',body:'mouth',colour:'malkhut',divine:{name:'Adonai',pointed:'אֲדֹנָי'}},
+];
 
-/* Worked routes (author's, one prophet at a time) — traffic only. */
+/* Worked routes, verbatim from prophets.js — traffic only: dashed
+   amber arrowed lines, route letters plain/dimmed, gates strongest.
+   Keyed by the English name as it stands in the text. */
 const ROUTES = {
   Adam:[{letters:['Vav','Gimel','Peh']},{letters:['He','Bet','Kaf']}],
   Eve:[{letters:['Tzadi','Gimel'],reverse:true}],
@@ -62,6 +102,13 @@ const ROUTES = {
   Noah:[{letters:['Kaf'],reverse:true},{letters:['Yud'],reverse:true}],
   Joseph:[{letters:['Dalet','Tzadi','Gimel'],reverseLetters:['Tzadi','Gimel']},
           {letters:['Ayin'],reverse:true}],
+  Moses:[{letters:['Peh','Gimel'],reverse:true},
+         {letters:['Resh','Dalet','Alef'],reverseLetters:['Resh','Dalet']},
+         {letters:['Kaf','Bet'],reverse:true}],
+  Jesus:[{letters:['Kaf','Bet','He'],reverse:true},
+         {letters:['Dalet'],reverse:true}],
+  Yeshua:[{letters:['Kaf','Bet','He'],reverse:true},
+          {letters:['Dalet'],reverse:true}],
 };
 
 /* Traditional Hebrew numerals — the letters are the numbers.
@@ -93,44 +140,63 @@ function gatesOf(hebrew) {
 
 function treeSVG(gates, english) {
   const gateSet = new Set(gates);
-  const routes = ROUTES[english] || [];
-  const routeSegs = [];
-  for (const r of routes) for (const l of r.letters) {
-    const rev = r.reverse || (r.reverseLetters || []).includes(l);
-    routeSegs.push({letter:l, rev});
+  const sefs = new Set();
+  for (const l of gateSet) { sefs.add(PATH_BY_LETTER[l].from); sefs.add(PATH_BY_LETTER[l].to); }
+  const byLetter = {};
+  gates.forEach((l, i) => { (byLetter[l] = byLetter[l] || []).push(i + 1); });
+
+  let s = '<svg class="tree-svg tree-svg-mobile" viewBox="0 0 1640 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">';
+  s += '<defs><radialGradient id="sefirahGradM" cx="38%" cy="30%" r="80%">'
+    + '<stop offset="0%" class="grad-stop-hi" />'
+    + '<stop offset="55%" class="grad-stop-mid" />'
+    + '<stop offset="100%" class="grad-stop-edge" />'
+    + '</radialGradient>'
+    + '<marker id="routeArrowM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="tree-route-arrowhead" /></marker></defs>';
+  s += '<rect x="0" y="0" width="1640" height="5790" class="tree-ground" />';
+  for (const q of PATHS) {
+    const a = MOBILE_NODES[q.from], b = MOBILE_NODES[q.to];
+    const gx = a.x + (b.x - a.x) * q.t, gy = a.y + (b.y - a.y) * q.t;
+    const on = gateSet.has(q.letter);
+    const dim = on ? '' : ' tree-prophets-dim';
+    s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="tree-line tree-line-${pathDir(q)}${on ? ' tree-prophets-line' : dim}" data-letter="${q.letter}" />`;
+    s += `<text x="${gx}" y="${gy}" class="tree-letter${dim}" data-letter="${q.letter}" text-anchor="middle" dominant-baseline="central">${LETTERS[q.letter].glyph}</text>`;
+    const nums = byLetter[q.letter];
+    if (nums) {
+      const label = nums.join('·');
+      const w = Math.max(104, 52 + label.length * 34);
+      s += `<g class="tree-order-badge is-on" data-letter="${q.letter}"><rect x="${gx - w / 2}" y="${gy - 233}" width="${w}" height="96" rx="48" class="tree-order-badge-box" /><text x="${gx}" y="${gy - 185}" class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central">${label}</text></g>`;
+    }
   }
-  let s = '<svg viewBox="0 0 360 612" role="img" aria-label="Tree of Life">';
-  s += '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="route-arrowhead"/></marker></defs>';
-  for (const [letter, [a, b]] of Object.entries(PATHS)) {
-    const [x1, y1] = SEFIROT[a], [x2, y2] = SEFIROT[b];
-    const on = gateSet.has(letter);
-    s += `<line class="${on ? 'path-on' : 'path'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${on ? 5 : 2}" opacity="${on ? 1 : .55}"/>`;
+  for (const route of ROUTES[english] || []) {
+    for (const letter of route.letters) {
+      const q = PATH_BY_LETTER[letter];
+      const reverse = route.reverse || (route.reverseLetters || []).includes(letter);
+      const a = MOBILE_NODES[reverse ? q.to : q.from];
+      const b = MOBILE_NODES[reverse ? q.from : q.to];
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+      const trim = 215 / len;
+      s += `<line x1="${a.x + dx * trim}" y1="${a.y + dy * trim}" x2="${b.x - dx * trim}" y2="${b.y - dy * trim}" class="tree-route-overlay is-on" data-route-letter="${letter}" marker-end="url(#routeArrowM)" />`;
+    }
   }
-  for (const {letter, rev} of routeSegs) {
-    let [a, b] = PATHS[letter]; if (rev) [a, b] = [b, a];
-    const [x1, y1] = SEFIROT[a], [x2, y2] = SEFIROT[b];
-    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), trim = 40;
-    const ux = dx / len, uy = dy / len;
-    s += `<line x1="${x1 + ux * trim}" y1="${y1 + uy * trim}" x2="${x2 - ux * trim}" y2="${y2 - uy * trim}" class="route" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#arr)"/>`;
-  }
-  const lit = new Set();
-  gates.forEach((g) => PATHS[g].forEach((x) => lit.add(x)));
-  for (const [name, [x, y, he]] of Object.entries(SEFIROT)) {
-    const on = lit.has(name), daat = name === 'Daat';
-    const ink = name === 'Malkhut' ? ' sef-malkhut-ink' : '';
-    s += `<circle class="sef ${SEF_CLASS[name] || ''}${on ? ' sef-on' : ''}" cx="${x}" cy="${y}" r="${daat ? 27 : 34}" stroke-width="${on ? 3 : 1.5}" ${daat ? 'stroke-dasharray="5 4"' : ''} opacity="${on || daat ? 1 : .75}"/>`;
-    s += `<text class="sef-name${ink}" x="${x}" y="${y - 2}" text-anchor="middle" font-size="13">${name}</text>`;
-    s += `<text class="sef-he${ink}" x="${x}" y="${y + 15}" text-anchor="middle" font-size="13">${he}</text>`;
-  }
-  const seen = {};
-  gates.forEach((g, i) => { (seen[g] = seen[g] || []).push(i + 1); });
-  for (const [g, nums] of Object.entries(seen)) {
-    const [a, b] = PATHS[g];
-    const mx = (SEFIROT[a][0] + SEFIROT[b][0]) / 2, my = (SEFIROT[a][1] + SEFIROT[b][1]) / 2;
-    const label = nums.join('·'), w = 15 + label.length * 8;
-    s += `<g><rect class="badge" x="${mx - w / 2}" y="${my - 13}" width="${w}" height="26" rx="13" stroke-width="2"/>` +
-         `<text class="badge-num" x="${mx}" y="${my + 5}" text-anchor="middle" font-size="14">${label}</text></g>`;
-    s += `<text class="gate-glyph" x="${mx}" y="${my - 20}" text-anchor="middle" font-size="19">${LETTERS[g].glyph}</text>`;
+  const d = MOBILE_NODES.Daat;
+  s += `<g class="tree-sefirah${sefs.has('Daat') ? '' : ' tree-prophets-dim'}" data-name="Daat">`
+    + `<circle cx="${d.x}" cy="${d.y}" r="${DAAT_RADIUS}" class="tree-circle tree-circle-daat" />`
+    + `<circle cx="${d.x}" cy="${d.y}" r="${DAAT_RADIUS - 15}" class="tree-circle-ring" />`
+    + `<text x="${d.x}" y="${d.y - 27}" class="tree-sefirah-name" text-anchor="middle">Da’at</text>`
+    + `<text x="${d.x}" y="${d.y + 48}" class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>`
+    + `</g>`;
+  for (const sf of SEFIROT) {
+    const n = MOBILE_NODES[sf.name];
+    s += `<g class="tree-sefirah${sefs.has(sf.name) ? '' : ' tree-prophets-dim'}" data-name="${sf.name}">`
+      + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS}" class="tree-circle" />`
+      + (sf.colour ? `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 2.625}" class="tree-tint tree-tint-${sf.colour}" />` : '')
+      + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 18}" class="tree-circle-ring" />`
+      + `<text x="${n.x}" y="${n.y - 57}" class="tree-sefirah-name" text-anchor="middle">${sf.name}</text>`
+      + `<text x="${n.x}" y="${n.y + 15}" class="tree-sefirah-heb" text-anchor="middle">${sf.pointed}</text>`
+      + `<text x="${n.x}" y="${n.y + 57}" class="tree-sefirah-body" text-anchor="middle">${sf.body}</text>`
+      + (sf.divine ? `<text x="${n.x}" y="${n.y + 102}" class="tree-sefirah-divine" text-anchor="middle">${sf.divine.name}</text>` : '')
+      + (sf.divine ? `<text x="${n.x}" y="${n.y + 130}" class="tree-sefirah-divine-heb" text-anchor="middle">${sf.divine.pointed}</text>` : '')
+      + `</g>`;
   }
   return s + '</svg>';
 }
@@ -148,6 +214,7 @@ function openName(english, hebrew) {
   const sheet = $('#sheet');
   sheet.classList.remove('closing');
   sheet.hidden = false;
+  sheet.querySelector('.sheet-inner').scrollTop = 0;
   document.body.style.overflow = 'hidden';
   $('#sheet-close').focus();
 }
