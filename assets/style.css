@@ -515,11 +515,70 @@ h1, h2, h3 {
   }
 }
 
-/* Headings step down on a narrow screen (global.css). */
+/* Mobile layout, judged at 360–430px. Root cause of the stretched,
+   crowded view: the old mobile rule set html to 1.15rem (18.4px),
+   inflating every rem token — headings, chapter buttons, measure,
+   spacing — by 15% on top of already-large type tokens. Proper fix:
+   a true 16px root on mobile and every size set deliberately for
+   the phone. Sister colours, fonts and motion unchanged. */
 @media (max-width: 640px) {
-  html { font-size: 1.15rem; line-height: 1.6; word-spacing: 0.05em; }
-  .topbar { padding-left: 1rem; padding-right: 1rem; }
-  .brand h1 { font-size: var(--t-xs); }
+  html { font-size: 16px; line-height: 1.6; word-spacing: 0.04em; }
+  .topbar {
+    gap: 10px 12px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 14px;
+  }
+  .brand h1 { font-size: 0.85rem; }
+  .brand p { font-size: 0.72rem; margin-top: 3px; }
+  .chapnav { width: 100%; gap: 10px; justify-content: space-between; }
+  .chapnav button {
+    font-size: 1.3rem;
+    min-width: 52px;
+    min-height: 48px;
+    padding: 8px 16px;
+  }
+  .chapsel { gap: 9px; font-size: 1rem; }
+  .chapsel select {
+    font-size: 1.3rem;
+    min-height: 48px;
+    padding: 8px 14px;
+  }
+  #theme-toggle {
+    top: auto;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    translate: none;
+    animation: none;
+    padding: 10px;
+  }
+  .reader { padding: 36px 24px 64px; }
+  .reader h2 { font-size: 1.75rem; margin-bottom: 28px; }
+  .verse {
+    max-width: none;
+    margin-bottom: 30px;
+    font-size: 1.1875rem;
+    line-height: 1.8;
+  }
+  .vnum { margin-right: 0.65em; }
+  .name {
+    padding: 7px 8px;
+    margin: -7px 2px;
+    line-height: 1.45;
+  }
+  .foot {
+    padding: 32px 24px calc(36px + env(safe-area-inset-bottom, 0px));
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .foot p { max-width: none; }
+  .sheet-inner {
+    padding: 24px 20px calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .sheet h2 { font-size: 1.75rem; margin: 0 60px 8px 0; }
+  .sheet-gates { font-size: 0.95rem; margin-bottom: 20px; line-height: 1.65; }
+  .tree { margin: 8px 0 4px; }
+  .gate-props { margin-top: 24px; gap: 16px; }
+  .gate-props li { padding: 20px; font-size: 1rem; line-height: 1.75; }
+  .gate-props .num { margin-right: 12px; }
 }
 
 /* Desktop second: wider padding, sheet centred as a card. */
