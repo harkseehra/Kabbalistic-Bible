@@ -1,0 +1,50 @@
+:root{
+  --bg:#f7f5f0; --ink:#1c2430; --muted:#6b7280; --accent:#14532d; --accent-ink:#fff;
+  --amber:#d97706; --card:#fffdf8; --border:#e3ddd0; --header:#005b96;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.75}
+.topbar{position:sticky;top:0;z-index:20;background:var(--header);color:#fff;
+  padding:10px 14px calc(10px + env(safe-area-inset-top,0px));
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.brand h1{margin:0;font-size:21px;letter-spacing:.04em;font-weight:600}
+.brand p{margin:0;font-size:13px;opacity:.85;letter-spacing:.14em;text-transform:uppercase}
+.chapnav{display:flex;align-items:center;gap:8px}
+.chapnav button{min-width:48px;min-height:48px;font-size:26px;line-height:1;border:1px solid rgba(255,255,255,.5);
+  background:transparent;color:#fff;border-radius:10px;cursor:pointer}
+.chapsel{font-size:16px;display:flex;align-items:center;gap:8px}
+.chapsel select{min-height:48px;font-size:17px;border-radius:10px;border:1px solid rgba(255,255,255,.5);
+  background:#fff;color:var(--ink);padding:6px 10px}
+.reader{max-width:44rem;margin:0 auto;padding:18px 18px 40px}
+.reader h2{font-size:26px;margin:6px 0 14px;font-weight:600}
+.verse{margin:0 0 14px}
+.vnum{color:var(--muted);font-size:13px;vertical-align:super;margin-right:6px;font-family:system-ui,sans-serif}
+.name{font:inherit;color:var(--accent);background:rgba(20,83,45,.07);border:0;border-bottom:2px solid rgba(20,83,45,.45);
+  border-radius:6px;padding:6px 4px;margin:-6px 0;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.name:active{background:rgba(20,83,45,.18)}
+.name .he{font-family:'Frank Ruhl Libre','Times New Roman',serif;font-size:1.08em}
+.foot{max-width:44rem;margin:0 auto;padding:0 18px 48px;color:var(--muted);font-size:14px;line-height:1.5}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(12,18,28,.55)}
+.sheet-inner{position:absolute;inset:auto 0 0 0;max-height:94dvh;overflow-y:auto;background:var(--bg);
+  border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet-close{position:sticky;top:0;float:right;min-width:48px;min-height:48px;font-size:28px;line-height:1;
+  border:1px solid var(--border);background:var(--card);border-radius:50%;cursor:pointer;color:var(--ink)}
+.sheet h2{margin:2px 56px 2px 0;font-size:26px}
+.sheet h2 .he{font-size:1.15em}
+.sheet-gates{margin:2px 0 10px;color:var(--muted);font-size:16px}
+.tree svg{width:100%;height:auto;display:block}
+.gate-props{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.gate-props li{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:10px 14px;font-size:17px;line-height:1.45}
+.gate-props .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px;
+  font-family:system-ui,sans-serif;margin-right:8px;vertical-align:-6px}
+.gate-props .he{font-size:1.15em}
+.gate-props .prop{color:var(--muted)}
+@media (min-width:720px){
+  body{font-size:20px}
+  .sheet-inner{inset:4dvh auto 4dvh 50%;transform:translateX(-50%);width:min(620px,94vw);
+    max-height:none;border-radius:18px}
+}

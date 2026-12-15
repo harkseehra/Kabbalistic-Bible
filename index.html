@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kabbalistic Bible — Hebrew and English</title>
+<meta name="description" content="Genesis in English, the names standing in their original Hebrew. Touch a name to open the Tree of Life.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Kabbalistic Bible</h1>
+    <p>Hebrew and English</p>
+  </div>
+  <nav class="chapnav" aria-label="Chapter">
+    <button id="prev" type="button" aria-label="Previous chapter">‹</button>
+    <label class="chapsel">Genesis
+      <select id="chapter" aria-label="Genesis chapter"></select>
+    </label>
+    <button id="next" type="button" aria-label="Next chapter">›</button>
+  </nav>
+</header>
+
+<main id="reader" class="reader" aria-live="polite"></main>
+
+<footer class="foot">
+  <p>Text: Sefaria — JPS English, pointed Hebrew. Names stand in their original Hebrew; touch a name to open the Tree of Life.</p>
+</footer>
+
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-inner">
+    <button id="sheet-close" class="sheet-close" type="button" aria-label="Close Tree of Life">×</button>
+    <h2 id="sheet-title"></h2>
+    <p id="sheet-gates" class="sheet-gates"></p>
+    <div id="tree" class="tree"></div>
+    <ul id="gate-props" class="gate-props"></ul>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

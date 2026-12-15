@@ -1,0 +1,12 @@
+# Kabbalistic Bible — Hebrew and English
+
+Genesis in English, the names standing in their original pointed Hebrew
+inside the line (אָדָם Adam). Touch a name and the Tree of Life opens
+directly: its gates numbered in spelling order, each gate's properties
+compact (mother = element, double = day · foundation, simple = organ · month).
+
+Static site, no build step: `index.html` + `assets/`. Suitable for GitHub Pages.
+
+Text: Sefaria (JPS English, pointed Hebrew), fetched at build time by
+`tools/build.py`, which writes `assets/data.js`. Letter data follows
+Sefer Yetzirah as carried on Kabbalistic Meditations.
