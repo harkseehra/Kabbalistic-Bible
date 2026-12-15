@@ -10,3 +10,5 @@ Static site, no build step: `index.html` + `assets/`. Suitable for GitHub Pages.
 Text: Sefaria (JPS English, pointed Hebrew), fetched at build time by
 `tools/build.py`, which writes `assets/data.js`. Letter data follows
 Sefer Yetzirah as carried on Kabbalistic Meditations.
+
+Design: sister app to Kabbalistic Meditations — same tokens, type, header, chips, cards, day/night and motion (one ease-out), mobile-first.

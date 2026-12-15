@@ -50,8 +50,9 @@ const SEFIROT = {
   Tiferet:[180,318,'תִּפְאֶרֶת'], Hod:[62,408,'הוֹד'], Netzach:[298,408,'נֶצַח'],
   Yesod:[180,478,'יְסוֹד'], Malkhut:[180,566,'מַלְכוּת'],
 };
-const SEF_FILL = {Chesed:'#ffffff', Gevurah:'#e8a3a3', Tiferet:'#a7d7b5', Malkhut:'#2b2b2b'};
-const SEF_INK = {Malkhut:'#f7f5f0'};
+/* Zohar tints inside the circles, as on Kabbalistic Meditations;
+   the rest of the drawing takes the theme through CSS tokens. */
+const SEF_CLASS = {Chesed:'sef-chesed', Gevurah:'sef-gevurah', Tiferet:'sef-tiferet', Malkhut:'sef-malkhut'};
 
 /* Worked routes (author's, one prophet at a time) — traffic only. */
 const ROUTES = {
@@ -80,26 +81,27 @@ function treeSVG(gates, english) {
     routeSegs.push({letter:l, rev});
   }
   let s = '<svg viewBox="0 0 360 612" role="img" aria-label="Tree of Life">';
-  s += '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker></defs>';
+  s += '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="route-arrowhead"/></marker></defs>';
   for (const [letter, [a, b]] of Object.entries(PATHS)) {
     const [x1, y1] = SEFIROT[a], [x2, y2] = SEFIROT[b];
     const on = gateSet.has(letter);
-    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? '#14532d' : '#cfc8b8'}" stroke-width="${on ? 5 : 2}" opacity="${on ? 1 : .55}"/>`;
+    s += `<line class="${on ? 'path-on' : 'path'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${on ? 5 : 2}" opacity="${on ? 1 : .55}"/>`;
   }
   for (const {letter, rev} of routeSegs) {
     let [a, b] = PATHS[letter]; if (rev) [a, b] = [b, a];
     const [x1, y1] = SEFIROT[a], [x2, y2] = SEFIROT[b];
     const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), trim = 40;
     const ux = dx / len, uy = dy / len;
-    s += `<line x1="${x1 + ux * trim}" y1="${y1 + uy * trim}" x2="${x2 - ux * trim}" y2="${y2 - uy * trim}" stroke="#d97706" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#arr)"/>`;
+    s += `<line x1="${x1 + ux * trim}" y1="${y1 + uy * trim}" x2="${x2 - ux * trim}" y2="${y2 - uy * trim}" class="route" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#arr)"/>`;
   }
   const lit = new Set();
   gates.forEach((g) => PATHS[g].forEach((x) => lit.add(x)));
   for (const [name, [x, y, he]] of Object.entries(SEFIROT)) {
     const on = lit.has(name), daat = name === 'Daat';
-    s += `<circle cx="${x}" cy="${y}" r="${daat ? 27 : 34}" fill="${SEF_FILL[name] || '#fffdf8'}" stroke="${on ? '#14532d' : '#b9b09a'}" stroke-width="${on ? 3 : 1.5}" ${daat ? 'stroke-dasharray="5 4"' : ''} opacity="${on || daat ? 1 : .75}"/>`;
-    s += `<text x="${x}" y="${y - 2}" text-anchor="middle" font-size="13" font-weight="600" fill="${SEF_INK[name] || '#1c2430'}">${name}</text>`;
-    s += `<text x="${x}" y="${y + 15}" text-anchor="middle" font-size="13" fill="${SEF_INK[name] || '#1c2430'}">${he}</text>`;
+    const ink = name === 'Malkhut' ? ' sef-malkhut-ink' : '';
+    s += `<circle class="sef ${SEF_CLASS[name] || ''}${on ? ' sef-on' : ''}" cx="${x}" cy="${y}" r="${daat ? 27 : 34}" stroke-width="${on ? 3 : 1.5}" ${daat ? 'stroke-dasharray="5 4"' : ''} opacity="${on || daat ? 1 : .75}"/>`;
+    s += `<text class="sef-name${ink}" x="${x}" y="${y - 2}" text-anchor="middle" font-size="13">${name}</text>`;
+    s += `<text class="sef-he${ink}" x="${x}" y="${y + 15}" text-anchor="middle" font-size="13">${he}</text>`;
   }
   const seen = {};
   gates.forEach((g, i) => { (seen[g] = seen[g] || []).push(i + 1); });
@@ -107,9 +109,9 @@ function treeSVG(gates, english) {
     const [a, b] = PATHS[g];
     const mx = (SEFIROT[a][0] + SEFIROT[b][0]) / 2, my = (SEFIROT[a][1] + SEFIROT[b][1]) / 2;
     const label = nums.join('·'), w = 15 + label.length * 8;
-    s += `<g><rect x="${mx - w / 2}" y="${my - 13}" width="${w}" height="26" rx="13" fill="#14532d" stroke="#f7f5f0" stroke-width="2"/>` +
-         `<text x="${mx}" y="${my + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">${label}</text></g>`;
-    s += `<text x="${mx}" y="${my - 20}" text-anchor="middle" font-size="19" fill="#14532d">${LETTERS[g].glyph}</text>`;
+    s += `<g><rect class="badge" x="${mx - w / 2}" y="${my - 13}" width="${w}" height="26" rx="13" stroke-width="2"/>` +
+         `<text class="badge-num" x="${mx}" y="${my + 5}" text-anchor="middle" font-size="14">${label}</text></g>`;
+    s += `<text class="gate-glyph" x="${mx}" y="${my - 20}" text-anchor="middle" font-size="19">${LETTERS[g].glyph}</text>`;
   }
   return s + '</svg>';
 }
@@ -125,13 +127,17 @@ function openName(english, hebrew) {
       `<span class="he" dir="rtl">${r.pointed}</span> <span class="prop">— ${r.prop}</span></li>`;
   }).join('');
   const sheet = $('#sheet');
+  sheet.classList.remove('closing');
   sheet.hidden = false;
   document.body.style.overflow = 'hidden';
   $('#sheet-close').focus();
 }
 function closeSheet() {
-  $('#sheet').hidden = true;
+  const sheet = $('#sheet');
+  if (sheet.hidden || sheet.classList.contains('closing')) return;
+  sheet.classList.add('closing');
   document.body.style.overflow = '';
+  setTimeout(() => { sheet.hidden = true; sheet.classList.remove('closing'); }, 300);
 }
 $('#sheet-close').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
@@ -153,7 +159,11 @@ function render(chapter) {
     }
     html += '</p>';
   });
-  $('#reader').innerHTML = html;
+  const reader = $('#reader');
+  reader.innerHTML = html;
+  reader.classList.remove('chapter-in');
+  void reader.offsetWidth;
+  reader.classList.add('chapter-in');
   window.scrollTo(0, 0);
   history.replaceState(null, '', '#genesis-' + current);
 }
@@ -168,3 +178,12 @@ $('#prev').addEventListener('click', () => render(current - 1));
 $('#next').addEventListener('click', () => render(current + 1));
 const start = Number((location.hash.match(/genesis-(\d+)/) || [])[1]) || 1;
 render(start);
+
+/* Day/night, the sister app's own switch: saved choice, Royal Ink night. */
+$('#theme-toggle').addEventListener('click', () => {
+  const root = document.documentElement;
+  const night = root.getAttribute('data-theme') !== 'night';
+  localStorage.setItem('theme', night ? 'night' : 'day');
+  if (night) root.setAttribute('data-theme', 'night');
+  else root.removeAttribute('data-theme');
+});
