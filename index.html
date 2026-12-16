@@ -7,7 +7,7 @@
 <meta name="description" content="Genesis in English, the names standing in their original Hebrew. Touch a name to open the Tree of Life.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&family=Oswald:wght@500;600;700&family=IM+Fell+French+Canon:ital@0;1&family=Teko:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Frank+Ruhl+Libre:wght@400;500;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oswald:wght@500;600;700&family=IM+Fell+French+Canon:ital@0;1&family=Teko:wght@500;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <script>
   /* Saved theme before paint, as on Kabbalistic Meditations:
@@ -19,28 +19,73 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">
-    <h1>Kabbalistic Bible</h1>
-    <p>Hebrew and English</p>
+  <div class="masthead">
+    <div class="brand">
+      <h1>Kabbalistic Bible</h1>
+      <p>Hebrew and English</p>
+    </div>
   </div>
-<button id="theme-toggle" type="button" aria-label="Toggle day and night mode" title="Toggle day and night mode">
-  <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g fill="currentColor"><path d="M11.17 6.06 12.83 6.06 12 2.5Z"/><path d="M15.61 7.21 16.79 8.39 18.72 5.28Z"/><path d="M17.94 11.17 17.94 12.83 21.5 12Z"/><path d="M16.79 15.61 15.61 16.79 18.72 18.72Z"/><path d="M12.83 17.94 11.17 17.94 12 21.5Z"/><path d="M8.39 16.79 7.21 15.61 5.28 18.72Z"/><path d="M6.06 12.83 6.06 11.17 2.5 12Z"/><path d="M7.21 8.39 8.39 7.21 5.28 5.28Z"/></g></svg>
-  <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path fill="currentColor" d="M18.5 3.5 19.2 5.3 21 6 19.2 6.7 18.5 8.5 17.8 6.7 16 6 17.8 5.3Z"/></svg>
-</button>
-  <nav class="chapnav" aria-label="Chapter">
-    <button id="prev" type="button" aria-label="Previous chapter">‹</button>
-    <label class="chapsel">Genesis
-      <select id="chapter" aria-label="Genesis chapter"></select>
-    </label>
-    <button id="next" type="button" aria-label="Next chapter">›</button>
+  <div class="navbar">
+    <button id="bible-toggle" class="nav-bible" type="button" aria-expanded="false" aria-controls="book-index">Bible <span class="caret" aria-hidden="true">▾</span></button>
+    <p class="nav-book" aria-live="polite">Genesis</p>
+    <button id="theme-toggle" type="button" aria-label="Toggle day and night mode" title="Toggle day and night mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g fill="currentColor"><path d="M11.17 6.06 12.83 6.06 12 2.5Z"/><path d="M15.61 7.21 16.79 8.39 18.72 5.28Z"/><path d="M17.94 11.17 17.94 12.83 21.5 12Z"/><path d="M16.79 15.61 15.61 16.79 18.72 18.72Z"/><path d="M12.83 17.94 11.17 17.94 12 21.5Z"/><path d="M8.39 16.79 7.21 15.61 5.28 18.72Z"/><path d="M6.06 12.83 6.06 11.17 2.5 12Z"/><path d="M7.21 8.39 8.39 7.21 5.28 5.28Z"/></g></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path fill="currentColor" d="M18.5 3.5 19.2 5.3 21 6 19.2 6.7 18.5 8.5 17.8 6.7 16 6 17.8 5.3Z"/></svg>
+    </button>
+  </div>
+  <nav id="book-index" class="book-index" aria-label="Books" hidden>
+    <div class="book-index-inner">
+      <h2 class="book-index-title">The Books</h2>
+      <ul class="book-list">
+        <li>
+          <button type="button" class="book-row is-current" data-book="genesis">
+            <span class="book-name">Genesis</span>
+            <span class="book-meta">hath chapters <span class="book-count">50</span></span>
+          </button>
+        </li>
+        <li>
+          <div class="book-row is-forthcoming" aria-disabled="true">
+            <span class="book-name">Exodus</span>
+            <span class="book-meta">40 chapters · <em>forthcoming</em></span>
+          </div>
+        </li>
+      </ul>
+    </div>
   </nav>
 </header>
 
-
-<main id="reader" class="reader" aria-live="polite"></main>
+<div class="page">
+  <div class="chapter-head">
+    <button id="prev" class="chap-arrow" type="button" aria-label="Previous chapter">‹</button>
+    <button id="chapter-toggle" class="chapter-title" type="button" aria-expanded="true" aria-controls="chapter-grid">
+      <span id="chapter-title-text">Genesis 1</span>
+      <span id="chapter-title-he" class="chap-he" lang="he" dir="rtl"></span>
+      <span class="caret" aria-hidden="true">▾</span>
+    </button>
+    <button id="next" class="chap-arrow" type="button" aria-label="Next chapter">›</button>
+  </div>
+  <nav id="chapter-grid" class="chapter-grid" aria-label="Genesis chapters"></nav>
+  <main id="reader" class="reader" aria-live="polite"></main>
+  <div class="chapter-foot">
+    <button id="prev-foot" class="chap-arrow" type="button" aria-label="Previous chapter">‹</button>
+    <div class="chapter-foot-centre">
+      <button id="chapter-toggle-foot" class="chapter-title chapter-title-foot" type="button" aria-expanded="true" aria-controls="chapter-grid">
+        <span id="chapter-foot-text">Chapter 1</span>
+        <span id="chapter-foot-he" class="chap-he" lang="he" dir="rtl"></span>
+        <span class="caret" aria-hidden="true">▴</span>
+      </button>
+      <p class="chapter-foot-book">Genesis</p>
+    </div>
+    <button id="next-foot" class="chap-arrow" type="button" aria-label="Next chapter">›</button>
+  </div>
+</div>
 
 <footer class="foot">
-  <p>Text: Sefaria — JPS English, pointed Hebrew. Names stand in their original Hebrew; touch a name to open the Tree of Life.</p>
+  <div class="foot-inner">
+    <p class="foot-brand">Kabbalistic Bible — Hebrew and English</p>
+    <p class="foot-note">Names stand in their original Hebrew; touch a name to open the Tree of Life.</p>
+    <p class="foot-source">Text: Sefaria — JPS English, pointed Hebrew.</p>
+  </div>
 </footer>
 
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">

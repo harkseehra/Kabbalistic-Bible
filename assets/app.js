@@ -230,13 +230,35 @@ $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') clos
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
 let current = 1;
-function render(chapter) {
+let gridOpen = window.matchMedia('(min-width: 701px)').matches;
+
+function setGrid(open) {
+  gridOpen = open;
+  const grid = $('#chapter-grid');
+  grid.hidden = !open;
+  grid.classList.toggle('is-open', open);
+  for (const id of ['#chapter-toggle', '#chapter-toggle-foot']) {
+    const b = $(id);
+    b.setAttribute('aria-expanded', String(open));
+    b.querySelector('.caret').textContent = open ? '▴' : '▾';
+  }
+}
+function render(chapter, scroll = true) {
   current = Math.min(50, Math.max(1, chapter));
   const data = window.GENESIS[current - 1];
-  $('#chapter').value = String(current);
-  $('#prev').disabled = current === 1;
-  $('#next').disabled = current === 50;
-  let html = `<h2>Genesis ${current} <span class="chap-he" lang="he" dir="rtl">${hebrewNumeral(current)}</span></h2>`;
+  const he = hebrewNumeral(current);
+  $('#chapter-title-text').textContent = `Genesis ${current}`;
+  $('#chapter-title-he').textContent = he;
+  $('#chapter-foot-text').textContent = `Chapter ${current}`;
+  $('#chapter-foot-he').textContent = he;
+  for (const id of ['#prev', '#prev-foot']) $(id).disabled = current === 1;
+  for (const id of ['#next', '#next-foot']) $(id).disabled = current === 50;
+  document.querySelectorAll('.tile').forEach((t) => {
+    const on = Number(t.dataset.chapter) === current;
+    t.classList.toggle('is-current', on);
+    if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+  });
+  let html = '';
   data.verses.forEach((verse, i) => {
     html += `<p class="verse"><span class="vnum">${i + 1}<span class="vnum-he" lang="he" dir="rtl" aria-hidden="true">${hebrewNumeral(i + 1)}</span></span>`;
     for (const seg of verse.segments) {
@@ -250,20 +272,60 @@ function render(chapter) {
   reader.classList.remove('chapter-in');
   void reader.offsetWidth;
   reader.classList.add('chapter-in');
-  window.scrollTo(0, 0);
+  if (scroll) window.scrollTo(0, 0);
   history.replaceState(null, '', '#genesis-' + current);
 }
 $('#reader').addEventListener('click', (e) => {
   const btn = e.target.closest('.name');
   if (btn) openName(btn.dataset.en, btn.dataset.he);
 });
-const sel = $('#chapter');
-for (let i = 1; i <= 50; i++) sel.insertAdjacentHTML('beforeend', `<option value="${i}">${i} · ${hebrewNumeral(i)}</option>`);
-sel.addEventListener('change', () => render(Number(sel.value)));
-$('#prev').addEventListener('click', () => render(current - 1));
-$('#next').addEventListener('click', () => render(current + 1));
+
+/* Chapter tiles: ten to a row on desktop, as in the Cambridge
+   discipline; the heading itself opens and closes the grid. */
+const grid = $('#chapter-grid');
+for (let i = 1; i <= 50; i++) {
+  grid.insertAdjacentHTML('beforeend',
+    `<button type="button" class="tile" data-chapter="${i}" aria-label="Genesis chapter ${i}"><span class="tile-num">${i}</span><span class="tile-he" lang="he" dir="rtl" aria-hidden="true">${hebrewNumeral(i)}</span></button>`);
+}
+grid.addEventListener('click', (e) => {
+  const t = e.target.closest('.tile');
+  if (t) render(Number(t.dataset.chapter));
+});
+$('#chapter-toggle').addEventListener('click', () => setGrid(!gridOpen));
+$('#chapter-toggle-foot').addEventListener('click', () => {
+  setGrid(!gridOpen);
+  if (gridOpen) $('#chapter-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+for (const id of ['#prev', '#prev-foot']) $(id).addEventListener('click', () => render(current - 1));
+for (const id of ['#next', '#next-foot']) $(id).addEventListener('click', () => render(current + 1));
+
+/* Bible index: Genesis stands open; Exodus is named forthcoming
+   until its text is built — no dead click, no invented content. */
+const bibleToggle = $('#bible-toggle');
+const bookIndex = $('#book-index');
+bibleToggle.addEventListener('click', () => {
+  const open = bookIndex.hidden;
+  bookIndex.hidden = !open;
+  bibleToggle.setAttribute('aria-expanded', String(open));
+  bibleToggle.querySelector('.caret').textContent = open ? '▴' : '▾';
+  if (open) {
+    bookIndex.classList.remove('index-in');
+    void bookIndex.offsetWidth;
+    bookIndex.classList.add('index-in');
+  }
+});
+bookIndex.addEventListener('click', (e) => {
+  const row = e.target.closest('[data-book="genesis"]');
+  if (!row) return;
+  bookIndex.hidden = true;
+  bibleToggle.setAttribute('aria-expanded', 'false');
+  bibleToggle.querySelector('.caret').textContent = '▾';
+  render(1);
+});
+
+setGrid(gridOpen);
 const start = Number((location.hash.match(/genesis-(\d+)/) || [])[1]) || 1;
-render(start);
+render(start, false);
 
 /* Day/night, the sister app's own switch: saved choice, Royal Ink night. */
 $('#theme-toggle').addEventListener('click', () => {

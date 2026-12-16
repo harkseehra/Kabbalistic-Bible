@@ -800,3 +800,397 @@ h1, h2, h3 {
     padding: var(--space-4);
   }
 }
+
+/* ============================================================
+   Desktop design, 2026-12-16 — Pure Cambridge Edition discipline
+   forked as interface only (study: research_notes/
+   pure-cambridge-design-study-2026-12-16.md). No cross-references.
+   Their red accent + white day ground; our branding, Hebrew
+   numbering, name chips, Tree, motion and Royal Ink night kept.
+   Reading width widened to 77% at the General's direction,
+   interface enlarged. IM Fell English reads; Georgia/Baskerville
+   Bold carries masthead and headings. Text remains Sefaria.
+   ============================================================ */
+:root {
+  --paper: #ffffff;
+  --paper-raised: #ffffff;
+  --paper-glass: rgba(255, 255, 255, 0.9);
+  --ink: #222222;
+  --ink-dim: #555555;
+  --ink-bright: #000000;
+  --rule: #e6e6e6;
+  --red: #e10600;
+  --tile: #f0f0f0;
+  --tile-hover: #e4e4e4;
+  --verse-hover: #f6f6f6;
+  --font-reading: "IM Fell English", "IM Fell French Canon", Georgia, serif;
+  --font-display: Georgia, "Baskervville", "Libre Baskerville", serif;
+  --font-sc: "IM Fell English SC", Georgia, serif;
+  --page-width: min(77vw, 1560px);
+}
+[data-theme="night"] {
+  --red: #ff7a6b;
+  --tile: #1b2450;
+  --tile-hover: #232e63;
+  --verse-hover: rgba(138, 165, 255, 0.07);
+}
+html { font-size: 16px; }
+body { font-family: var(--font-reading); }
+
+/* Masthead: centred, two lines, small-caps discipline. */
+.topbar {
+  position: static;
+  display: block;
+  padding: 44px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 0;
+  box-shadow: none;
+}
+.masthead { text-align: center; padding: 0 24px 26px; }
+.brand h1 {
+  font-family: var(--font-sc);
+  font-size: clamp(2.4rem, 3.4vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  line-height: 1.05;
+  color: var(--ink-bright);
+}
+.brand p {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  opacity: 1;
+  margin-top: 8px;
+}
+
+/* Nav bar: one bordered bar the width of the reading page —
+   Bible control, current book, day/night toggle in its own cell.
+   The toggle never floats over text. */
+.navbar {
+  width: var(--page-width);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 168px 1fr 72px;
+  align-items: stretch;
+  border: 1.5px solid var(--ink-bright);
+  background: var(--paper);
+}
+[data-theme="night"] .navbar { border-color: var(--rule); }
+.nav-bible {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-right: 1.5px solid var(--ink-bright);
+  padding: 14px 10px;
+  cursor: pointer;
+  transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out);
+}
+[data-theme="night"] .nav-bible { border-right-color: var(--rule); }
+.nav-bible:hover { background: var(--tile); color: var(--red); }
+.nav-bible .caret { font-size: 0.72em; color: var(--red); }
+.nav-book {
+  align-self: center;
+  text-align: center;
+  font-family: var(--font-reading);
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--ink-dim);
+  letter-spacing: 0.02em;
+}
+#theme-toggle {
+  order: initial;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-left: 1.5px solid var(--ink-bright);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 10px;
+}
+[data-theme="night"] #theme-toggle { border-left-color: var(--rule); }
+#theme-toggle:hover { background: var(--tile); color: var(--red); }
+#theme-toggle svg { width: 26px; height: 26px; color: currentColor; }
+
+/* Book index: rows with chapter counts, hairline rules. */
+@keyframes index-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.book-index { width: var(--page-width); margin: 0 auto; }
+.book-index.index-in { animation: index-in 400ms var(--ease-out) both; }
+.book-index-inner { padding: 34px 0 10px; }
+.book-index-title {
+  font-family: var(--font-sc);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--ink);
+  border-bottom: 2.5px solid var(--ink-bright);
+  padding-bottom: 10px;
+}
+[data-theme="night"] .book-index-title { border-bottom-color: var(--rule); }
+.book-list { list-style: none; }
+.book-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 16px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  font-family: var(--font-reading);
+  font-size: 1.55rem;
+  color: #444444;
+  text-align: left;
+}
+[data-theme="night"] .book-row { color: var(--ink-dim); }
+button.book-row { cursor: pointer; transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out); }
+button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
+.book-row.is-current .book-name { color: var(--ink-bright); }
+.book-row.is-current .book-name::after {
+  content: "";
+  display: inline-block;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-left: 14px;
+  vertical-align: 0.18em;
+}
+.book-meta { font-size: 1.15rem; color: var(--ink-dim); white-space: nowrap; }
+.book-meta em { font-style: italic; color: var(--red); }
+.book-row.is-forthcoming { opacity: 0.62; }
+
+/* Page: 77% reading width, centred. */
+.page {
+  flex: 1;
+  width: var(--page-width);
+  margin: 0 auto;
+  padding-bottom: 30px;
+}
+
+/* Chapter head/foot: arrows at the edges, title centred,
+   the title itself opens and closes the tile grid. */
+.chapter-head, .chapter-foot {
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  align-items: center;
+  margin-top: 44px;
+}
+.chapter-foot { margin-top: 20px; }
+.chap-arrow {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 10px 0;
+  cursor: pointer;
+  transition: color 250ms var(--ease-out), transform 200ms var(--ease-out), opacity 250ms var(--ease-out);
+}
+.chap-arrow:hover:not(:disabled) { color: var(--red); transform: scale(1.12); }
+.chap-arrow:disabled { opacity: 0.18; cursor: default; }
+#prev, #prev-foot { justify-self: start; }
+#next, #next-foot { justify-self: end; }
+.chapter-title {
+  justify-self: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 2.6vw, 2.6rem);
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color 250ms var(--ease-out);
+}
+.chapter-title:hover { color: var(--red); }
+.chapter-title .caret { font-size: 0.55em; color: var(--red); align-self: center; }
+.chapter-title .chap-he { margin-left: 0; font-size: 0.72em; }
+.chapter-foot-centre { text-align: center; }
+.chapter-foot-book {
+  font-family: var(--font-sc);
+  font-size: 1.15rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-top: 2px;
+}
+
+/* Chapter tiles: ten to a row, enlarged. */
+@keyframes grid-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 14px;
+  margin: 30px 0 8px;
+}
+.chapter-grid[hidden] { display: none; }
+.chapter-grid.is-open { animation: grid-in 450ms var(--ease-out) both; }
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 68px;
+  padding: 8px 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--ink-bright);
+  font-family: var(--font-reading);
+  cursor: pointer;
+  transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.tile:hover { background: var(--tile-hover); transform: translateY(-2px); }
+.tile:active { transform: scale(0.97); transition-duration: 100ms; }
+.tile:focus-visible, .chapter-title:focus-visible, .nav-bible:focus-visible,
+.chap-arrow:focus-visible, button.book-row:focus-visible {
+  outline: 2px solid var(--red); outline-offset: 2px;
+}
+.tile-num { font-size: 1.65rem; line-height: 1.05; }
+.tile-he {
+  font-family: var(--font-hebrew);
+  font-size: 0.92rem;
+  line-height: 1.1;
+  color: var(--ink-dim);
+  letter-spacing: 0;
+}
+.tile.is-current { background: var(--ink-bright); color: #ffffff; }
+[data-theme="night"] .tile.is-current { background: var(--red); color: #0d1330; }
+.tile.is-current .tile-he { color: rgba(255, 255, 255, 0.75); }
+[data-theme="night"] .tile.is-current .tile-he { color: rgba(13, 19, 48, 0.75); }
+
+/* Reader: IM Fell English at enlarged size, red numerals
+   hanging in the left gutter, Hebrew beside English. */
+.reader {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 46px 0 40px;
+}
+.reader h2 { display: none; }
+.verse {
+  position: relative;
+  max-width: none;
+  margin-bottom: 34px;
+  padding: 6px 18px 6px 104px;
+  border-radius: 8px;
+  font-family: var(--font-reading);
+  font-size: clamp(1.55rem, 1.55vw, 1.8rem);
+  line-height: 1.58;
+  color: var(--ink);
+  transition: background-color 300ms var(--ease-out);
+}
+.verse:hover { background: var(--verse-hover); }
+.vnum {
+  position: absolute;
+  left: 14px;
+  top: 0.62em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: baseline;
+  color: var(--red);
+}
+.vnum-he { color: var(--red); font-size: 1.18em; margin-left: 0.45em; }
+.name { font-family: inherit; }
+
+/* Footer: thick rule, three-part foot. */
+.foot {
+  border-top: 2.5px solid var(--ink-bright);
+  padding: 30px 0 calc(38px + env(safe-area-inset-bottom, 0px));
+  text-align: left;
+  font-family: var(--font-reading);
+  font-size: 1.12rem;
+  color: var(--ink-dim);
+}
+[data-theme="night"] .foot { border-top-color: var(--rule); }
+.foot-inner {
+  width: var(--page-width);
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.foot p { max-width: none; margin: 0; }
+.foot-brand { font-family: var(--font-sc); font-size: 1.3rem; color: var(--ink); }
+.foot-note { font-style: italic; text-align: center; flex: 1; }
+.foot-source { text-align: right; }
+
+/* Phone: the approved mobile reading stands — proper padding,
+   chips within the line, toggle in the bar, nothing over text.
+   Tiles five to a row; grid starts closed (see app.js). */
+@media (max-width: 700px) {
+  :root { --page-width: calc(100vw - 48px); }
+  .topbar { padding-top: calc(26px + env(safe-area-inset-top, 0px)); }
+  .masthead { padding-bottom: 18px; }
+  .brand h1 { font-size: 2.05rem; }
+  .brand p { font-size: 0.92rem; margin-top: 5px; }
+  .navbar { grid-template-columns: 118px 1fr 58px; }
+  .nav-bible { font-size: 1.15rem; padding: 11px 6px; }
+  .nav-book { font-size: 1.2rem; }
+  #theme-toggle svg { width: 22px; height: 22px; }
+  .book-index-inner { padding-top: 24px; }
+  .book-index-title { font-size: 1.55rem; }
+  .book-row { font-size: 1.3rem; padding: 14px 8px; }
+  .book-meta { font-size: 1rem; }
+  .chapter-head { grid-template-columns: 48px 1fr 48px; margin-top: 30px; }
+  .chapter-foot { grid-template-columns: 48px 1fr 48px; }
+  .chap-arrow { font-size: 2.1rem; }
+  .chapter-title { font-size: 1.7rem; padding: 4px 6px; }
+  .chapter-grid { grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px; }
+  .tile { min-height: 58px; }
+  .tile-num { font-size: 1.35rem; }
+  .reader { padding: 30px 4px 26px; }
+  .verse {
+    padding: 4px 6px;
+    margin-bottom: 28px;
+    font-size: 1.22rem;
+    line-height: 1.78;
+  }
+  .vnum {
+    position: static;
+    font-size: 0.58em;
+    vertical-align: super;
+    margin-right: 0.65em;
+  }
+  .foot { padding-left: 24px; padding-right: 24px; font-size: 1rem; }
+  .foot-inner { width: 100%; flex-direction: column; gap: 8px; }
+  .foot-note { text-align: left; }
+  .foot-source { text-align: left; }
+}
+
+/* Night tokens restated after the day fork above: Royal Ink held. */
+[data-theme="night"] {
+  --paper: #0D1330;
+  --paper-raised: #171E42;
+  --paper-glass: rgba(13, 19, 48, 0.9);
+  --ink: #E3E6F0;
+  --ink-dim: #AEB8D6;
+  --ink-bright: #ffffff;
+  --rule: #2E3A6B;
+}
+.tile { color: var(--ink); }
