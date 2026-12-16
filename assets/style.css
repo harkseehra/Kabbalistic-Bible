@@ -105,41 +105,41 @@
 }
 
 [data-theme="night"] {
-  /* Royal Ink — night, verbatim from Meditations. */
-  --ink:        #E3E6F0;
-  --ink-dim:    #AEB8D6;
+  /* Charcoal Ink lightened (palette C) — night. */
+  --ink:        #EFEFF1;
+  --ink-dim:    #B9B9C2;
   --ink-bright: #ffffff;
-  --paper:      #0D1330;
-  --paper-raised: #171E42;
-  --rule:       #2E3A6B;
-  --accent:     #8AA5FF;
-  --accent-ink: #0D1330;
-  --paper-glass: rgba(13, 19, 48, 0.82);
-  --icon-color: #AEBFFF;
-  --hebrew-color: #F5F7FF;
+  --paper:      #18181F;
+  --paper-raised: #212129;
+  --rule:       #3A3A44;
+  --accent:     #86D99A;
+  --accent-ink: #18181F;
+  --paper-glass: rgba(24, 24, 31, 0.82);
+  --icon-color: #C3CEFF;
+  --hebrew-color: #F5F5F7;
 
-  --header-bg: #1E40AF;
+  --header-bg: #212129;
   --header-ink: #ffffff;
   --header-btn-bg: rgba(255, 255, 255, 0.12);
   --header-btn-border: rgba(255, 255, 255, 0.35);
   --header-active-bg: #ffffff;
-  --header-active-ink: #1E40AF;
+  --header-active-ink: #212129;
 
-  --name-tint: rgba(138, 165, 255, 0.12);
-  --name-tint-press: rgba(138, 165, 255, 0.24);
+  --name-tint: rgba(134, 217, 154, 0.13);
+  --name-tint-press: rgba(134, 217, 154, 0.25);
   --tree-path-diag: #9ed48a;
   --tree-path-horiz: #f0a8a8;
   --tree-path-vert: #a9c2f5;
-  --tree-grad-hi: #2e3a66;
-  --tree-grad-mid: #1e2748;
-  --tree-grad-edge: #131a36;
+  --tree-grad-hi: #34343F;
+  --tree-grad-mid: #26262F;
+  --tree-grad-edge: #1B1B22;
   --tree-shadow: rgba(0, 0, 0, 0.55);
   --tree-tint-chesed: rgba(255, 255, 255, 0.9);
   --tree-tint-gevurah: rgba(185, 28, 28, 0.55);
   --tree-tint-tiferet: rgba(21, 128, 61, 0.55);
   --tree-tint-malkhut: rgba(0, 0, 0, 0.87);
-  --tree-gevurah-divine: #8aa5ff;
-  --tree-tiferet-divine: #8aa5ff;
+  --tree-gevurah-divine: #B4C2FF;
+  --tree-tiferet-divine: #B4C2FF;
 }
 
 @media (min-width: 1024px) {
@@ -806,7 +806,7 @@ h1, h2, h3 {
    forked as interface only (study: research_notes/
    pure-cambridge-design-study-2026-12-16.md). No cross-references.
    Their red accent + white day ground; our branding, Hebrew
-   numbering, name chips, Tree, motion and Royal Ink night kept.
+   numbering, name chips, Tree, motion and Charcoal Ink night kept.
    Reading width widened to 77% at the General's direction,
    interface enlarged. IM Fell English reads; Georgia/Baskerville
    Bold carries masthead and headings. Text remains Sefaria.
@@ -829,10 +829,10 @@ h1, h2, h3 {
   --page-width: min(77vw, 1560px);
 }
 [data-theme="night"] {
-  --red: #ff7a6b;
-  --tile: #1b2450;
-  --tile-hover: #232e63;
-  --verse-hover: rgba(138, 165, 255, 0.07);
+  --red: #ff7a7a;
+  --tile: #212129;
+  --tile-hover: #2A2A33;
+  --verse-hover: rgba(239, 239, 241, 0.06);
 }
 html { font-size: 16px; }
 body { font-family: var(--font-reading); }
@@ -1075,9 +1075,9 @@ button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
   letter-spacing: 0;
 }
 .tile.is-current { background: var(--ink-bright); color: #ffffff; }
-[data-theme="night"] .tile.is-current { background: var(--red); color: #0d1330; }
+[data-theme="night"] .tile.is-current { background: var(--red); color: #18181F; }
 .tile.is-current .tile-he { color: rgba(255, 255, 255, 0.75); }
-[data-theme="night"] .tile.is-current .tile-he { color: rgba(13, 19, 48, 0.75); }
+[data-theme="night"] .tile.is-current .tile-he { color: rgba(24, 24, 31, 0.75); }
 
 /* Reader: IM Fell English at enlarged size, red numerals
    hanging in the left gutter, Hebrew beside English. */
@@ -1183,15 +1183,15 @@ button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
   .foot-source { text-align: left; }
 }
 
-/* Night tokens restated after the day fork above: Royal Ink held. */
+/* Night tokens restated after the day fork above: Charcoal Ink C held. */
 [data-theme="night"] {
-  --paper: #0D1330;
-  --paper-raised: #171E42;
-  --paper-glass: rgba(13, 19, 48, 0.9);
-  --ink: #E3E6F0;
-  --ink-dim: #AEB8D6;
+  --paper: #18181F;
+  --paper-raised: #212129;
+  --paper-glass: rgba(24, 24, 31, 0.9);
+  --ink: #EFEFF1;
+  --ink-dim: #B9B9C2;
   --ink-bright: #ffffff;
-  --rule: #2E3A6B;
+  --rule: #3A3A44;
 }
 .tile { color: var(--ink); }
 
@@ -1210,7 +1210,7 @@ button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
 .hit { padding: 0 0.18em; border-radius: 4px; color: inherit; }
 .hit-sefirah { background: rgba(225,6,0,0.13); box-shadow: inset 0 -3px 0 var(--red); font-weight: 700; }
 .hit-letter { background: rgba(25,25,112,0.10); box-shadow: inset 0 -3px 0 #191970; font-weight: 700; }
-[data-theme="night"] .hit-letter { background: rgba(138,165,255,0.16); box-shadow: inset 0 -3px 0 #8aa5ff; }
+[data-theme="night"] .hit-letter { background: rgba(180,194,255,0.16); box-shadow: inset 0 -3px 0 #B4C2FF; }
 .hit-daat { background: transparent; box-shadow: none; border-bottom: 3px dashed var(--red); }
 .study-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .mark-chip {
@@ -1226,7 +1226,7 @@ button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
 .mark-daat { border-style: dashed; }
 .mark-letter { border: 1.5px solid #191970; color: #191970; }
 .mark-letter:hover { background: rgba(25,25,112,0.07); }
-[data-theme="night"] .mark-letter { border-color: #8aa5ff; color: #8aa5ff; }
+[data-theme="night"] .mark-letter { border-color: #B4C2FF; color: #B4C2FF; }
 .mark-form { color: var(--ink-dim); font-style: italic; }
 .mark-label { color: var(--ink-dim); font-size: 0.88em; }
 @media (max-width: 700px) {
@@ -1276,7 +1276,7 @@ body { font-family: var(--font-reading); }
 /* Nouns layer: simple nouns in the line, bronze against the
    green name chips, red sefirot and navy letters. */
 :root { --noun: #9a6206; --noun-tint: rgba(212,160,32,0.13); --noun-tint-press: rgba(212,160,32,0.24); }
-[data-theme="night"] { --noun: #e8b34b; --noun-tint: rgba(232,179,75,0.14); --noun-tint-press: rgba(232,179,75,0.26); }
+[data-theme="night"] { --noun: #E3AE4E; --noun-tint: rgba(227,174,78,0.14); --noun-tint-press: rgba(227,174,78,0.26); }
 .noun {
   display: inline-block; position: relative; vertical-align: baseline;
   font: inherit; font-size: 1em; line-height: 1.25;

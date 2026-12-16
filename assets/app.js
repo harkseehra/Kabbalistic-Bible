@@ -702,7 +702,7 @@ setGrid(gridOpen);
 const start = Number((location.hash.match(/genesis-(\d+)/) || [])[1]) || 1;
 render(start, false);
 
-/* Day/night, the sister app's own switch: saved choice, Royal Ink night. */
+/* Day/night, the sister app's own switch: saved choice, Charcoal Ink night. */
 $('#theme-toggle').addEventListener('click', () => {
   const root = document.documentElement;
   const night = root.getAttribute('data-theme') !== 'night';
