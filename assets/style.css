@@ -1200,20 +1200,6 @@ button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
    name chips keep their green. Study line under the English verse,
    Hebrew highlighted where the spelling stands. */
 .layers { margin-top: 34px; }
-.layer-toggles { display: flex; gap: 12px; flex-wrap: wrap; }
-.layer-toggle {
-  font-family: var(--font-display); font-size: 1.12rem; font-weight: 700;
-  padding: 10px 22px; border: 1.5px solid var(--ink-bright); border-radius: 999px;
-  background: transparent; color: var(--ink-dim); cursor: pointer;
-  transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out), border-color 250ms var(--ease-out);
-}
-[data-theme="night"] .layer-toggle { border-color: var(--rule); }
-.layer-toggle.is-on { background: var(--ink-bright); color: var(--paper); }
-[data-theme="night"] .layer-toggle.is-on { background: var(--ink); color: #0d1330; }
-.layer-toggle[data-layer="sefirot"].is-on { background: var(--red); border-color: var(--red); color: #fff; }
-.layer-toggle[data-layer="letters"].is-on { background: #191970; border-color: #191970; color: #fff; }
-[data-theme="night"] .layer-toggle[data-layer="letters"].is-on { background: #8aa5ff; border-color: #8aa5ff; color: #0d1330; }
-.layer-count { font-weight: 400; opacity: 0.85; }
 .layers-note { font-style: italic; color: var(--ink-dim); font-size: 1.08rem; margin: 14px 0 0; max-width: 72ch; }
 .study { display: block; margin-top: 14px; }
 .study-he {
@@ -1245,8 +1231,7 @@ button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
 .mark-label { color: var(--ink-dim); font-size: 0.88em; }
 @media (max-width: 700px) {
   .layers { margin-top: 24px; }
-  .layer-toggle { font-size: 1rem; padding: 8px 16px; }
-  .layers-note { font-size: 1rem; }
+    .layers-note { font-size: 1rem; }
   .study-he { font-size: 1.02em; padding: 8px 10px; }
   .mark-chip { font-size: 0.78em; }
 }
@@ -1275,7 +1260,6 @@ body { font-family: var(--font-reading); }
 .tile-he { font-size: 0.8rem; }
 .verse { font-size: clamp(1.32rem, 1.32vw, 1.53rem); padding-left: 92px; }
 .layers-note { font-size: 0.98rem; }
-.layer-toggle { font-family: "Oswald", "Arial Narrow", sans-serif; font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 18px; }
 .foot { font-size: 0.98rem; }
 .foot-brand { text-transform: uppercase; letter-spacing: 0.03em; }
 @media (max-width: 700px) {
@@ -1288,4 +1272,22 @@ body { font-family: var(--font-reading); }
   .verse { font-size: 1.08rem; padding-left: 6px; }
 }
 .brand h1, .chapter-title, .book-index-title { font-weight: 600; }
-.nav-bible, .layer-toggle { font-weight: 600; }
+.nav-bible, 
+/* Nouns layer: simple nouns in the line, bronze against the
+   green name chips, red sefirot and navy letters. */
+:root { --noun: #9a6206; --noun-tint: rgba(212,160,32,0.13); --noun-tint-press: rgba(212,160,32,0.24); }
+[data-theme="night"] { --noun: #e8b34b; --noun-tint: rgba(232,179,75,0.14); --noun-tint-press: rgba(232,179,75,0.26); }
+.noun {
+  display: inline-block; position: relative; vertical-align: baseline;
+  font: inherit; font-size: 1em; line-height: 1.25;
+  color: var(--noun); background: var(--noun-tint);
+  border: 0; border-bottom: 2px solid var(--noun); border-radius: 6px;
+  padding: 1px 5px 2px; margin: 0 1px; cursor: pointer;
+  transition: background-color 200ms var(--ease-out), transform 100ms var(--ease-out);
+}
+.noun::after { content: ""; position: absolute; inset: -7px -2px; }
+.noun:hover { background: var(--noun-tint-press); }
+.noun:active { transform: scale(0.97); background: var(--noun-tint-press); }
+.noun:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.noun .he { font-family: var(--font-hebrew); font-size: 1.06em; line-height: 1; color: var(--noun); }
+.mark-trans { font-style: italic; }

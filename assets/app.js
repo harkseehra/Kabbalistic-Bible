@@ -305,9 +305,9 @@ const pointedForm = (tok) => tok.replace(/&[a-z]+;/g,'').replace(/\{[^}]*\}/g,''
   .replace(/[֑-ֿ֯׀׃]/g,'').replace(/[ךםןףץ](?=[֑-ׇ])/g,(c)=>c);
 function verseHits(he) {
   const hits = [];
-  const parts = he.split(/(\s+|־)/);
+  const parts = he.replace(/&[a-z]+;/g,' ').split(/(\s+|־|׀)/);
   parts.forEach((part, idx) => {
-    if (!part || /^\s+$/.test(part) || part === '־') return;
+    if (!part || /^\s+$/.test(part) || part === '־' || part === '׀') return;
     const clean = part.replace(/׃$/,'');
     const norm = normHe(clean).trim();
     if (!norm) return;
@@ -318,10 +318,225 @@ function verseHits(he) {
   });
   return {parts, hits};
 }
-const layersOn = {names:true, sefirot:true, letters:true};
+/* ---- Nouns layer: simple nouns, Hebrew beside English ----
+   Curated common nouns. A chip stands only where the English noun
+   in the JPS line corresponds to a Hebrew word actually present
+   in that verse: English occurrences and Hebrew tokens are paired
+   in order within the verse, per noun. The chip shows the actual
+   pointed form from the verse (cantillation stripped, nikkud
+   kept); the Tree opens on the dictionary base spelling.
+   Alignment guards: "well" the adverb, "deep sleep", "in place
+   of", "other way", "at hand", sons/daughters-in-law and the
+   verb "plant" never chip. Short/ambiguous spellings take exact
+   inflected forms only (בנה "he built" is not בן "son"; וימלך
+   "he reigned" is not מלך "king"). ימים is days or seas by its
+   pointing: seas carries the dagesh (יַמִּים), days does not.
+   Land maps per actual Hebrew: ארץ, אדמה or יבשה/חרבה dry land;
+   sky/heaven שמים, expanse רקיע; plants עשב, vegetation דשא/צמח. */
+const NOUN_TERMS = [
+  ['heaven',['heaven','heavens'],[['שמים','שָׁמַיִם']]],
+  ['sky',['sky'],[['שמים','שָׁמַיִם']]],
+  ['earth',['earth'],[['ארץ','אֶרֶץ'],['אדמה','אֲדָמָה']]],
+  ['land',['land','lands'],[['ארץ','אֶרֶץ'],['אדמה','אֲדָמָה'],['יבשה','יַבָּשָׁה'],['חרבה','חֲרָבָה']]],
+  ['ground',['ground','soil'],[['אדמה','אֲדָמָה']]],
+  ['light',['light'],[['אור','אוֹר'],['מאור','מָאוֹר']]],
+  ['lights',['lights'],[['מאור','מָאוֹר'],['מאורות','מָאוֹר'],['מאורת','מָאוֹר'],['מארת','מָאוֹר']]],
+  ['water',['water','waters'],[['מים','מַיִם'],['מי','מַיִם']]],
+  ['darkness',['darkness'],[['חשך','חֹשֶׁךְ'],['חושך','חֹשֶׁךְ']]],
+  ['day',['day','days'],[['יום','יוֹם'],['ימים','יוֹם'],['ימי','יוֹם']],{noDageshMem:true}],
+  ['night',['night','nights'],[['לילה','לַיְלָה'],['לילות','לַיְלָה'],['ליל','לַיְלָה']]],
+  ['evening',['evening'],[['ערב','עֶרֶב']]],
+  ['morning',['morning'],[['בקר','בֹּקֶר'],['בוקר','בֹּקֶר']]],
+  ['expanse',['expanse'],[['רקיע','רָקִיעַ']]],
+  ['sea',['sea','seas'],[['ים','יָם'],['ימים','יָם'],['ימי','יָם']],{dageshMemPlural:true}],
+  ['vegetation',['vegetation'],[['דשא','דֶּשֶׁא'],['צמח','צֶמַח']]],
+  ['plants',['plants','herb','herbs'],[['עשב','עֵשֶׂב']]],
+  ['tree',['tree','trees','wood'],[['עץ','עֵץ'],['עצים','עֵץ'],['עצי','עֵץ']]],
+  ['fruit',['fruit'],[['פרי','פְּרִי']]],
+  ['seed',['seed','seeds','offspring'],[['זרע','זֶרַע']]],
+  ['sun',['sun'],[['שמש','שֶׁמֶשׁ']]],
+  ['moon',['moon'],[['ירח','יָרֵחַ']]],
+  ['star',['star','stars'],[['כוכב','כּוֹכָב'],['כוכבים','כּוֹכָב'],['כוכבי','כּוֹכָב']]],
+  ['bird',['bird','birds'],[['עוף','עוֹף'],['צפור','צִפּוֹר']]],
+  ['fish',['fish'],[['דג','דָּג'],['דגה','דָּג'],['דגים','דָּג']]],
+  ['animal',['animal','animals','beast','beasts'],[['חיה','חַיָּה'],['חית','חַיָּה']]],
+  ['cattle',['cattle','oxen','herd','herds'],[['בהמה','בְּהֵמָה'],['בקר','בָּקָר']]],
+  ['sheep',['sheep','flock','flocks','lamb','lambs'],[['צאן','צֹאן'],['שה','שֶׂה'],['כבש','כֶּבֶשׂ'],['כבשים','כֶּבֶשׂ']]],
+  ['goat',['goat','goats'],[['עז','עֵז'],['עזים','עֵז'],['תיש','תַּיִשׁ'],['תישים','תַּיִשׁ']]],
+  ['donkey',['donkey','donkeys'],[['חמור','חֲמוֹר'],['חמורים','חֲמוֹר'],['חמרים','חֲמוֹר'],['אתון','אָתוֹן'],['אתונות','אָתוֹן']]],
+  ['camel',['camel','camels'],[['גמל','גָּמָל'],['גמלים','גָּמָל']]],
+  ['horse',['horse','horses'],[['סוס','סוּס'],['סוסים','סוּס']]],
+  ['man',['man','men'],[['איש','אִישׁ'],['אנשים','אִישׁ'],['אנשי','אִישׁ'],['אישי','אִישׁ']],{exact:true}],
+  ['woman',['woman','women','wife','wives'],[['אשה','אִשָּׁה'],['אשת','אִשָּׁה'],['נשים','אִשָּׁה'],['נשי','אִשָּׁה'],['אשתו','אִשָּׁה'],['אשתי','אִשָּׁה'],['אשתך','אִשָּׁה'],['נשיו','אִשָּׁה'],['נשיהם','אִשָּׁה']],{exact:true}],
+  ['son',['son','sons'],[['בן','בֵּן'],['בני','בֵּן'],['בנים','בֵּן'],['בנו','בֵּן'],['בניו','בֵּן'],['בנך','בֵּן'],['בניך','בֵּן'],['בניכם','בֵּן'],['בניהם','בֵּן'],['בנינו','בֵּן']],{exact:true,excludeAfter:/^-in-law/i}],
+  ['daughter',['daughter','daughters'],[['בת','בַּת'],['בנות','בַּת'],['בתו','בַּת'],['בנותיו','בַּת'],['בנותיך','בַּת'],['בנותיהם','בַּת'],['בנותינו','בַּת']],{exact:true,excludeAfter:/^-in-law/i}],
+  ['father',['father','fathers'],[['אב','אָב'],['אבות','אָב'],['אבי','אָב'],['אביו','אָב'],['אביך','אָב'],['אביכם','אָב'],['אביהם','אָב'],['אבינו','אָב'],['אבותיו','אָב'],['אבותיך','אָב'],['אבותיהם','אָב']],{exact:true}],
+  ['mother',['mother','mothers'],[['אם','אֵם'],['אמי','אֵם'],['אמו','אֵם'],['אמך','אֵם'],['אמהות','אֵם']],{exact:true}],
+  ['brother',['brother','brothers'],[['אח','אָח'],['אחים','אָח'],['אחי','אָח'],['אחיו','אָח'],['אחיך','אָח'],['אחיהם','אָח'],['אחינו','אָח']],{exact:true}],
+  ['sister',['sister','sisters'],[['אחות','אָחוֹת'],['אחיות','אָחוֹת'],['אחתי','אָחוֹת'],['אחתו','אָחוֹת']],{exact:true}],
+  ['child',['child','boy','boys','girl','girls','lad'],[['ילד','יֶלֶד'],['ילדים','יֶלֶד'],['נער','נַעַר'],['נערה','נַעֲרָה']],{exact:true}],
+  ['king',['king','kings'],[['מלך','מֶלֶךְ'],['מלכים','מֶלֶךְ'],['מלכי','מֶלֶךְ']],{exact:true}],
+  ['servant',['servant','servants','slave','slaves'],[['עבד','עֶבֶד'],['עבדים','עֶבֶד'],['עבדי','עֶבֶד'],['עבדיו','עֶבֶד'],['עבדיך','עֶבֶד'],['עבדכם','עֶבֶד'],['עבדו','עֶבֶד']],{exact:true}],
+  ['people',['people'],[['עם','עַם'],['עמים','עַם']]],
+  ['house',['house','houses','household'],[['בית','בַּיִת'],['בתים','בַּיִת']]],
+  ['tent',['tent','tents'],[['אהל','אֹהֶל'],['אהלים','אֹהֶל']]],
+  ['bread',['bread'],[['לחם','לֶחֶם']]],
+  ['stone',['stone','stones'],[['אבן','אֶבֶן'],['אבנים','אֶבֶן'],['אבני','אֶבֶן']]],
+  ['mountain',['mountain','mountains','hill','hills'],[['הר','הַר'],['הרים','הַר'],['הרי','הַר']]],
+  ['river',['river','rivers'],[['נהר','נָהָר'],['נהרות','נָהָר']]],
+  ['field',['field','fields'],[['שדה','שָׂדֶה'],['שדי','שָׂדֶה'],['שדות','שָׂדֶה']]],
+  ['garden',['garden'],[['גן','גַּן']]],
+  ['city',['city','cities','town','towns'],[['עיר','עִיר'],['ערים','עִיר'],['ערי','עִיר']]],
+  ['well',['well','wells'],[['באר','בְּאֵר'],['בארות','בְּאֵר']],{excludeBefore:/\b(as|go|went|may go)\s+$/i,excludeAfter:/^(up|watered|with)\b/i}],
+  ['cave',['cave'],[['מערה','מְעָרָה'],['מערת','מְעָרָה']]],
+  ['garment',['garment','garments','clothes','clothing'],[['בגד','בֶּגֶד'],['בגדים','בֶּגֶד'],['שמלה','שִׂמְלָה'],['שמלות','שִׂמְלָה'],['כתנת','כֻּתֹּנֶת'],['כתנות','כֻּתֹּנֶת']]],
+  ['silver',['silver','money'],[['כסף','כֶּסֶף']]],
+  ['gold',['gold'],[['זהב','זָהָב']]],
+  ['oil',['oil'],[['שמן','שֶׁמֶן']]],
+  ['wine',['wine'],[['יין','יַיִן']]],
+  ['milk',['milk'],[['חלב','חָלָב']]],
+  ['honey',['honey'],[['דבש','דְּבַשׁ']]],
+  ['dust',['dust','dirt'],[['עפר','עָפָר']]],
+  ['blood',['blood'],[['דם','דָּם']]],
+  ['flesh',['flesh'],[['בשר','בָּשָׂר']]],
+  ['bone',['bone','bones'],[['עצם','עֶצֶם'],['עצמות','עֶצֶם']]],
+  ['hand',['hand','hands'],[['יד','יָד'],['ידים','יָד'],['ידי','יָד']],{excludeBefore:/\bat\s+$/i}],
+  ['eye',['eye','eyes'],[['עין','עַיִן'],['עינים','עַיִן'],['עיני','עַיִן']],{noMemPrefix:true}],
+  ['head',['head','heads'],[['ראש','רֹאשׁ'],['ראשים','רֹאשׁ'],['ראשי','רֹאשׁ']]],
+  ['foot',['foot','feet'],[['רגל','רֶגֶל'],['רגלים','רֶגֶל'],['רגלי','רֶגֶל']]],
+  ['face',['face'],[['פנים','פָּנִים'],['פני','פָּנִים'],['פניו','פָּנִים'],['פניך','פָּנִים'],['פניה','פָּנִים'],['פניהם','פָּנִים']],{exact:true}],
+  ['place',['place'],[['מקום','מָקוֹם'],['מקמו','מָקוֹם']],{exact:true,excludeAfter:/^of\b/i}],
+  ['way',['way','road'],[['דרך','דֶּרֶךְ'],['דרכים','דֶּרֶךְ'],['דרכי','דֶּרֶךְ']],{excludeBefore:/\bother\s+$/i,excludeAfter:/^(back|to)\b/i}],
+  ['gate',['gate','gates'],[['שער','שַׁעַר'],['שערים','שַׁעַר']]],
+  ['altar',['altar','altars'],[['מזבח','מִזְבֵּחַ'],['מזבחות','מִזְבֵּחַ']]],
+  ['sword',['sword'],[['חרב','חֶרֶב']]],
+  ['ark',['ark'],[['תבה','תֵּבָה'],['תבת','תֵּבָה']]],
+  ['pit',['pit'],[['בור','בּוֹר']]],
+  ['dream',['dream','dreams'],[['חלום','חֲלוֹם'],['חלומות','חֲלוֹם']]],
+  ['wilderness',['wilderness'],[['מדבר','מִדְבָּר']]],
+  ['valley',['valley'],[['עמק','עֵמֶק']]],
+  ['deep',['deep'],[['תהום','תְּהוֹם']],{excludeAfter:/^sleep\b/i}],
+].map(([label,forms,cores,opts]) => ({label,forms,cores,...(opts || {})}));
+function nounVariants(term) {
+  const out = new Map();
+  for (const [core, base] of term.cores) {
+    const c = normHe(core);
+    const cs = c.endsWith('ה') ? [c, c.slice(0,-1)+'ת'] : [c];
+    for (const p of PREFIXES) {
+      if (term.noMemPrefix && p.includes('מ')) continue;
+      for (const cc of cs) {
+        if (term.exact) { if (!out.has(p+cc)) out.set(p+cc, base); }
+        else for (const suf of SUFFIXES) if (!out.has(p+cc+suf)) out.set(p+cc+suf, base);
+      }
+    }
+  }
+  return out;
+}
+for (const t of NOUN_TERMS) {
+  t.variants = nounVariants(t);
+  t.re = new RegExp('\\b(' + t.forms.join('|') + ')\\b', 'gi');
+}
+/* Pair English noun occurrences (plain segments only, never inside
+   a name chip) with Hebrew tokens of the same noun, in order. */
+function verseNouns(verse) {
+  const toks = verse.he.replace(/&[a-z]+;/g,' ').split(/[\s־׀]+/).filter(Boolean)
+    .map((t) => t.replace(/׃$/,''))
+    .filter((t) => normHe(t).trim());
+  const norms = toks.map((t) => normHe(t).trim());
+  const matches = [];
+  for (const term of NOUN_TERMS) {
+    const heToks = [];
+    norms.forEach((n, i) => {
+      if (!term.variants.has(n)) return;
+      const form = pointedForm(toks[i]);
+      if (term.noDageshMem && /מּ/.test(form)) return;
+      if (term.dageshMemPlural && (n === 'ימימ' || n === 'ימי') && !/מּ/.test(form)) return;
+      heToks.push({form, base: term.variants.get(n)});
+    });
+    if (!heToks.length) continue;
+    const occ = [];
+    verse.segments.forEach((seg, segIdx) => {
+      if (seg.length > 1 && seg[1]) return;
+      term.re.lastIndex = 0;
+      let m;
+      while ((m = term.re.exec(seg[0])) !== null) {
+        const before = seg[0].slice(0, m.index);
+        const after = seg[0].slice(m.index + m[0].length);
+        if (term.excludeBefore && term.excludeBefore.test(before)) continue;
+        if (term.excludeAfter && term.excludeAfter.test(after)) continue;
+        occ.push({segIdx, start: m.index, end: m.index + m[0].length, text: m[0]});
+      }
+    });
+    occ.slice(0, heToks.length).forEach((o, i) => {
+      matches.push({...o, label: term.label, form: heToks[i].form, base: heToks[i].base});
+    });
+  }
+  return matches.sort((a,b) => a.segIdx - b.segIdx || a.start - b.start);
+}
+function plainWithNouns(text, segIdx, matches) {
+  const here = matches.filter((m) => m.segIdx === segIdx);
+  if (!here.length) return esc(text);
+  let html = '', pos = 0;
+  for (const m of here) {
+    if (m.start < pos) continue;
+    html += esc(text.slice(pos, m.start));
+    html += `<button type="button" class="noun" data-en="${esc(m.text)}" data-label="${esc(m.label)}" data-base="${esc(m.base)}" data-form="${esc(m.form)}" aria-label="${esc(m.text)} — open the Tree of Life"><span class="he" dir="rtl">${esc(m.form)}</span> ${esc(m.text)}</button>`;
+    pos = m.end;
+  }
+  return html + esc(text.slice(pos));
+}
+function openNoun(english, base, form) {
+  const gates = gatesOf(base);
+  $('#sheet-title').innerHTML = `${esc(english)} <span class="he" dir="rtl">${esc(base)}</span>`;
+  $('#sheet-gates').textContent = gates.map((g) => LETTERS[g].brit).join(' → ');
+  $('#tree').innerHTML = treeSVG(gates, '');
+  $('#gate-props').innerHTML =
+    `<li><strong>${esc(english)}</strong> <span class="he" dir="rtl">${esc(base)}</span> <span class="prop">— in the verse: <span class="he" dir="rtl">${esc(form)}</span></span></li>` +
+    gates.map((g, i) => {
+      const r = LETTERS[g];
+      return `<li><span class="num">${i + 1}</span><strong>${r.brit}</strong> ` +
+        `<span class="he" dir="rtl">${r.pointed}</span> <span class="prop">— ${r.prop}</span></li>`;
+    }).join('');
+  showSheet();
+}
+/* English translation in context for sefirah/letter spellings:
+   the JPS wording that renders the exact Hebrew form in that
+   verse, paired in order. Where no JPS wording corresponds,
+   the dictionary gloss stands, labelled as a gloss — alignment
+   is never invented. */
+const TERM_GLOSS = {
+  Keter:['crown'], Chakhmah:['wisdom'], Binah:['understanding','discernment'],
+  Chesed:['lovingkindness','steadfast love','kindness','loyally','loyalty','graciously','favor'],
+  Gevurah:['might','power'], Tiferet:['glory','beauty'], Netzach:['victory','endurance'],
+  Hod:['majesty','splendor'], Yesod:['foundation'], Malkhut:['kingship','kingdom','royalty'],
+  'Da’at':['knowledge'],
+  Alef:['thousand','thousands','clan'],
+  Beth:['household','homeborn','house','home','palace','inside','steward','posterity','Bethel'],
+  Gimel:['camel'], Daleth:['door'], He:['behold','here'], Vav:['hook'],
+  Zayn:['weapon'],
+  Cheth:['living creature','living thing','wild beasts','wild beast','animals','animal','beasts','beast'],
+  Teth:[], Yod:['hand'], Kaph:['palm','sole','hands','hand','foot'],
+  Lamed:[], Mem:[], Nun:[], Samekh:['sustained','support'],
+  Ayin:['eyes','eye','spring','favor','esteem','please','presence','sight','looked','looking'],
+  Pe:['mouth','here'], Tzaddi:[], Qoph:[], Resh:['head'], Shin:['tooth'], Tav:['mark'],
+};
+function contextGloss(verse, shown) {
+  const en = verse.segments.map((s) => s[0]).join(' ');
+  const used = {};
+  return shown.map((h) => {
+    const cands = TERM_GLOSS[h.term.brit] || [];
+    if (!cands.length) return {text:'', context:false};
+    const re = new RegExp('\\b(' + cands.join('|') + ')\\b', 'gi');
+    const occ = [...en.matchAll(re)].map((m) => m[0]);
+    const i = used[h.term.brit] = (used[h.term.brit] || 0) + 1;
+    return i <= occ.length
+      ? {text: occ[i - 1], context: true}
+      : {text: cands[0], context: false};
+  });
+}
 function studyLine(verse) {
   const {parts, hits} = verseHits(verse.he);
-  const shown = hits.filter((h) => h.kind === 'sefirah' ? layersOn.sefirot : layersOn.letters);
+  const shown = hits;
   if (!shown.length) return '';
   const byPart = {};
   for (const h of shown) (byPart[h.part] = byPart[h.part] || []).push(h);
@@ -338,16 +553,20 @@ function studyLine(verse) {
       heHtml += `<mark class="hit hit-${kind}${hs[0].term.daat ? ' hit-daat' : ''}">${esc(pointedForm(clean))}</mark>`;
     }
   });
-  const chips = shown.map((h) => {
+  const glosses = contextGloss(verse, shown);
+  const chips = shown.map((h, hi) => {
     const t = h.term;
+    const g = glosses[hi];
     const label = h.kind === 'sefirah'
       ? (t.daat ? 'Da’at — hidden, dashed' : 'Sefirah')
       : `Letter ${LETTERS[t.key].glyph} · ${LETTERS[t.key].prop}`;
-    return `<button type="button" class="mark-chip mark-${h.kind}${t.daat ? ' mark-daat' : ''}" data-kind="${h.kind}" data-key="${t.key}" aria-label="${esc(t.brit)} — open the Tree of Life"><strong>${esc(t.brit)}</strong> <span class="he" dir="rtl">${esc(t.pointed)}</span><span class="mark-form">in <span class="he" dir="rtl">${esc(h.form)}</span></span><span class="mark-label">${esc(label)}</span></button>`;
+    const trans = g.text
+      ? `<span class="mark-trans">${g.context ? `“${esc(g.text)}”` : `gloss: ${esc(g.text)}`}</span>` : '';
+    return `<button type="button" class="mark-chip mark-${h.kind}${t.daat ? ' mark-daat' : ''}" data-kind="${h.kind}" data-key="${t.key}" data-form="${esc(h.form)}" data-trans="${esc(g.text)}" data-context="${g.context ? '1' : ''}" aria-label="${esc(t.brit)} — open the Tree of Life"><strong>${esc(t.brit)}</strong> <span class="he" dir="rtl">${esc(t.pointed)}</span><span class="mark-form">in <span class="he" dir="rtl">${esc(h.form)}</span></span>${trans}<span class="mark-label">${esc(label)}</span></button>`;
   }).join('');
   return `<span class="study"><span class="study-he" lang="he" dir="rtl">${heHtml}</span><span class="study-chips">${chips}</span></span>`;
 }
-function openSefirah(key) {
+function openSefirah(key, form, trans, context) {
   const t = SEFIRAH_TERMS.find((x)=>x.key===key);
   const sf = SEFIROT.find((x)=>x.name===key);
   $('#sheet-title').innerHTML = `${esc(t.brit)} <span class="he" dir="rtl">${esc(t.pointed)}</span>`;
@@ -355,16 +574,16 @@ function openSefirah(key) {
     ? 'Da’at — hidden, dashed; not counted among the ten'
     : `Sefirah · ${sf.body}${sf.divine ? ' · ' + sf.divine.name : ''}`;
   $('#tree').innerHTML = treeSVG([], '', key);
-  $('#gate-props').innerHTML = `<li><strong>${esc(t.brit)}</strong> <span class="he" dir="rtl">${esc(t.pointed)}</span> <span class="prop">— exact spelling occurrence in Genesis</span></li>`;
+  $('#gate-props').innerHTML = `<li><strong>${esc(t.brit)}</strong> <span class="he" dir="rtl">${esc(t.pointed)}</span> <span class="prop">— in the verse: <span class="he" dir="rtl">${esc(form || t.pointed)}</span>${trans ? (context ? `, “${esc(trans)}”` : `, gloss: ${esc(trans)}`) : ''}</span></li>`;
   showSheet();
 }
-function openLetter(key) {
+function openLetter(key, form, trans, context) {
   const t = LETTER_TERMS.find((x)=>x.key===key);
   const r = LETTERS[key];
   $('#sheet-title').innerHTML = `${esc(t.brit)} <span class="he" dir="rtl">${esc(t.pointed)}</span>`;
   $('#sheet-gates').textContent = `${r.glyph} · ${r.prop}`;
   $('#tree').innerHTML = treeSVG([key], '');
-  $('#gate-props').innerHTML = `<li><span class="num">1</span><strong>${r.brit}</strong> <span class="he" dir="rtl">${r.pointed}</span> <span class="prop">— ${r.prop}</span></li>`;
+  $('#gate-props').innerHTML = `<li><span class="num">1</span><strong>${r.brit}</strong> <span class="he" dir="rtl">${r.pointed}</span> <span class="prop">— ${r.prop}; in the verse: <span class="he" dir="rtl">${esc(form || t.pointed)}</span>${trans ? (context ? `, “${esc(trans)}”` : `, gloss: ${esc(trans)}`) : ''}</span></li>`;
   showSheet();
 }
 function showSheet() {
@@ -407,19 +626,13 @@ function render(chapter, scroll = true) {
   });
   let html = '';
   data.verses.forEach((verse, i) => {
+    const nouns = verseNouns(verse);
     html += `<p class="verse"><span class="vnum">${i + 1}<span class="vnum-he" lang="he" dir="rtl" aria-hidden="true">${hebrewNumeral(i + 1)}</span></span>`;
-    for (const seg of verse.segments) {
-      if (seg.length === 1 || !seg[1] || !layersOn.names) html += esc(seg[0]);
+    verse.segments.forEach((seg, segIdx) => {
+      if (seg.length === 1 || !seg[1]) html += plainWithNouns(seg[0], segIdx, nouns);
       else html += `<button type="button" class="name" data-en="${esc(seg[1])}" data-he="${esc(seg[2])}" aria-label="${esc(seg[1])} — open the Tree of Life"><span class="he" dir="rtl">${esc(seg[2])}</span> ${esc(seg[0])}</button>`;
-    }
+    });
     html += studyLine(verse) + '</p>';
-  });
-  const counts = {sefirot:0, letters:0};
-  for (const verse of data.verses)
-    for (const h of verseHits(verse.he).hits)
-      counts[h.kind === 'sefirah' ? 'sefirot' : 'letters']++;
-  document.querySelectorAll('[data-count]').forEach((el) => {
-    el.textContent = counts[el.dataset.count] ? `· ${counts[el.dataset.count]}` : '· 0';
   });
   const reader = $('#reader');
   reader.innerHTML = html;
@@ -432,21 +645,14 @@ function render(chapter, scroll = true) {
 $('#reader').addEventListener('click', (e) => {
   const chip = e.target.closest('.mark-chip');
   if (chip) {
-    if (chip.dataset.kind === 'sefirah') openSefirah(chip.dataset.key);
-    else openLetter(chip.dataset.key);
+    if (chip.dataset.kind === 'sefirah') openSefirah(chip.dataset.key, chip.dataset.form, chip.dataset.trans, chip.dataset.context);
+    else openLetter(chip.dataset.key, chip.dataset.form, chip.dataset.trans, chip.dataset.context);
     return;
   }
+  const noun = e.target.closest('.noun');
+  if (noun) { openNoun(noun.dataset.en, noun.dataset.base, noun.dataset.form); return; }
   const btn = e.target.closest('.name');
   if (btn) openName(btn.dataset.en, btn.dataset.he);
-});
-document.querySelectorAll('.layer-toggle').forEach((b) => {
-  b.addEventListener('click', () => {
-    const layer = b.dataset.layer;
-    layersOn[layer] = !layersOn[layer];
-    b.classList.toggle('is-on', layersOn[layer]);
-    b.setAttribute('aria-pressed', String(layersOn[layer]));
-    render(current, false);
-  });
 });
 
 /* Chapter tiles: ten to a row on desktop, as in the Cambridge
