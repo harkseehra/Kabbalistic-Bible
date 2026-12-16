@@ -65,6 +65,14 @@
     <button id="next" class="chap-arrow" type="button" aria-label="Next chapter">›</button>
   </div>
   <nav id="chapter-grid" class="chapter-grid" aria-label="Genesis chapters"></nav>
+  <div class="layers" aria-label="Study layers">
+    <div class="layer-toggles" role="group" aria-label="Toggle study layers">
+      <button type="button" class="layer-toggle is-on" data-layer="names" aria-pressed="true">Names</button>
+      <button type="button" class="layer-toggle is-on" data-layer="sefirot" aria-pressed="true">Sefirot <span class="layer-count" data-count="sefirot"></span></button>
+      <button type="button" class="layer-toggle is-on" data-layer="letters" aria-pressed="true">Letters <span class="layer-count" data-count="letters"></span></button>
+    </div>
+    <p class="layers-note">Exact full spellings in the Hebrew text, highlighted where they stand — an occurrence of the spelling, not a claim the verse names the sefirah or letter. Touch a mark to open the Tree.</p>
+  </div>
   <main id="reader" class="reader" aria-live="polite"></main>
   <div class="chapter-foot">
     <button id="prev-foot" class="chap-arrow" type="button" aria-label="Previous chapter">‹</button>
@@ -83,7 +91,7 @@
 <footer class="foot">
   <div class="foot-inner">
     <p class="foot-brand">Kabbalistic Bible — Hebrew and English</p>
-    <p class="foot-note">Names stand in their original Hebrew; touch a name to open the Tree of Life.</p>
+    <p class="foot-note">Names, sefirot and letter spellings stand in their original Hebrew; touch a mark to open the Tree of Life.</p>
     <p class="foot-source">Text: Sefaria — JPS English, pointed Hebrew.</p>
   </div>
 </footer>

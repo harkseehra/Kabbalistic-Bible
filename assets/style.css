@@ -1194,3 +1194,98 @@ button.book-row:hover { background: var(--tile); color: var(--ink-bright); }
   --rule: #2E3A6B;
 }
 .tile { color: var(--ink); }
+
+/* Learning layer: sefirot + alphabet full spellings, Genesis.
+   Sefirot in the red accent, letters in navy outline, Da'at dashed;
+   name chips keep their green. Study line under the English verse,
+   Hebrew highlighted where the spelling stands. */
+.layers { margin-top: 34px; }
+.layer-toggles { display: flex; gap: 12px; flex-wrap: wrap; }
+.layer-toggle {
+  font-family: var(--font-display); font-size: 1.12rem; font-weight: 700;
+  padding: 10px 22px; border: 1.5px solid var(--ink-bright); border-radius: 999px;
+  background: transparent; color: var(--ink-dim); cursor: pointer;
+  transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out), border-color 250ms var(--ease-out);
+}
+[data-theme="night"] .layer-toggle { border-color: var(--rule); }
+.layer-toggle.is-on { background: var(--ink-bright); color: var(--paper); }
+[data-theme="night"] .layer-toggle.is-on { background: var(--ink); color: #0d1330; }
+.layer-toggle[data-layer="sefirot"].is-on { background: var(--red); border-color: var(--red); color: #fff; }
+.layer-toggle[data-layer="letters"].is-on { background: #191970; border-color: #191970; color: #fff; }
+[data-theme="night"] .layer-toggle[data-layer="letters"].is-on { background: #8aa5ff; border-color: #8aa5ff; color: #0d1330; }
+.layer-count { font-weight: 400; opacity: 0.85; }
+.layers-note { font-style: italic; color: var(--ink-dim); font-size: 1.08rem; margin: 14px 0 0; max-width: 72ch; }
+.study { display: block; margin-top: 14px; }
+.study-he {
+  display: block; text-align: right; direction: rtl;
+  font-family: var(--font-hebrew); font-size: 0.92em; line-height: 1.9;
+  color: var(--ink-dim); padding: 10px 16px; border-right: 3px solid var(--rule);
+}
+.hit { padding: 0 0.18em; border-radius: 4px; color: inherit; }
+.hit-sefirah { background: rgba(225,6,0,0.13); box-shadow: inset 0 -3px 0 var(--red); font-weight: 700; }
+.hit-letter { background: rgba(25,25,112,0.10); box-shadow: inset 0 -3px 0 #191970; font-weight: 700; }
+[data-theme="night"] .hit-letter { background: rgba(138,165,255,0.16); box-shadow: inset 0 -3px 0 #8aa5ff; }
+.hit-daat { background: transparent; box-shadow: none; border-bottom: 3px dashed var(--red); }
+.study-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.mark-chip {
+  font-family: var(--font-reading); font-size: 0.62em; line-height: 1.35;
+  display: inline-flex; align-items: baseline; gap: 0.45em; flex-wrap: wrap;
+  padding: 7px 14px; border-radius: 999px; cursor: pointer; background: transparent;
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.mark-chip:hover { transform: translateY(-1px); }
+.mark-chip .he { font-family: var(--font-hebrew); font-size: 1.15em; }
+.mark-sefirah { border: 1.5px solid var(--red); color: var(--red); }
+.mark-sefirah:hover { background: rgba(225,6,0,0.08); }
+.mark-daat { border-style: dashed; }
+.mark-letter { border: 1.5px solid #191970; color: #191970; }
+.mark-letter:hover { background: rgba(25,25,112,0.07); }
+[data-theme="night"] .mark-letter { border-color: #8aa5ff; color: #8aa5ff; }
+.mark-form { color: var(--ink-dim); font-style: italic; }
+.mark-label { color: var(--ink-dim); font-size: 0.88em; }
+@media (max-width: 700px) {
+  .layers { margin-top: 24px; }
+  .layer-toggle { font-size: 1rem; padding: 8px 16px; }
+  .layers-note { font-size: 1rem; }
+  .study-he { font-size: 1.02em; padding: 8px 10px; }
+  .mark-chip { font-size: 0.78em; }
+}
+
+/* General's correction, 2026-12-16: small Cambridge picker,
+   conservative 65% width, Baskervville restored for reading,
+   Teko/Oswald headings as on Kabbalistic Meditations, type -15%.
+   Red accent, day theme, Hebrew numbering, chips, motion kept. */
+:root {
+  --page-width: min(65vw, 1240px);
+  --font-reading: "Baskervville", "Libre Baskerville", Georgia, serif;
+  --font-display: "Teko", "Oswald", "Arial Narrow", sans-serif;
+  --font-sc: "Teko", "Oswald", "Arial Narrow", sans-serif;
+}
+body { font-family: var(--font-reading); }
+.brand h1 { font-size: clamp(2.05rem, 2.9vw, 2.9rem); letter-spacing: 0.02em; text-transform: uppercase; }
+.brand p { font-family: "Oswald", "Arial Narrow", sans-serif; font-size: clamp(0.9rem, 1.15vw, 1.15rem); }
+.nav-bible { font-size: 1.25rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.chapter-title { font-size: clamp(1.6rem, 2vw, 2rem); letter-spacing: 0.03em; text-transform: uppercase; }
+.book-index-title { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+.chapter-grid {
+  max-width: 700px; margin: 24px auto 4px; gap: 12px;
+}
+.tile { min-height: 52px; padding: 5px 3px 4px; border-radius: 6px; font-family: var(--font-reading); }
+.tile-num { font-size: 1.4rem; }
+.tile-he { font-size: 0.8rem; }
+.verse { font-size: clamp(1.32rem, 1.32vw, 1.53rem); padding-left: 92px; }
+.layers-note { font-size: 0.98rem; }
+.layer-toggle { font-family: "Oswald", "Arial Narrow", sans-serif; font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 18px; }
+.foot { font-size: 0.98rem; }
+.foot-brand { text-transform: uppercase; letter-spacing: 0.03em; }
+@media (max-width: 700px) {
+  :root { --page-width: calc(100vw - 48px); }
+  .brand h1 { font-size: 1.85rem; }
+  .chapter-title { font-size: 1.5rem; }
+  .chapter-grid { max-width: none; gap: 8px; }
+  .tile { min-height: 48px; }
+  .tile-num { font-size: 1.15rem; }
+  .verse { font-size: 1.08rem; padding-left: 6px; }
+}
+.brand h1, .chapter-title, .book-index-title { font-weight: 600; }
+.nav-bible, .layer-toggle { font-weight: 600; }

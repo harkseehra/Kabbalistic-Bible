@@ -138,9 +138,9 @@ function gatesOf(hebrew) {
   return [...bare(hebrew)].map((c) => GLYPH2NAME[c]).filter(Boolean);
 }
 
-function treeSVG(gates, english) {
+function treeSVG(gates, english, highlightSefirah) {
   const gateSet = new Set(gates);
-  const sefs = new Set();
+  const sefs = new Set(highlightSefirah ? [highlightSefirah] : []);
   for (const l of gateSet) { sefs.add(PATH_BY_LETTER[l].from); sefs.add(PATH_BY_LETTER[l].to); }
   const byLetter = {};
   gates.forEach((l, i) => { (byLetter[l] = byLetter[l] || []).push(i + 1); });
@@ -229,6 +229,153 @@ $('#sheet-close').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
+/* ---- Learning layer: sefirot and Hebrew alphabet, full spellings ----
+   Detection runs on the pointed Hebrew of each verse (Sefaria).
+   Rules, audited against every candidate form in Genesis:
+   - Cantillation and nikkud stripped for matching; maqaf, paseq and
+     sof pasuq are word boundaries; final letters normalised
+     (ךםןףץ -> כמנפצ) on both sides.
+   - A token matches only as [prefix][full spelling][suffix], never
+     as a substring of a longer word. Prefixes: ו ה ב ל מ כ ש and
+     ו+one of those. Suffixes: pronominal/plural endings
+     (י ך ה ו נו כם כן הם הן ים ות יו יה יך תי תם תן ת).
+     Feminine ה may take construct ת (חכמה -> חכמת).
+   - Short spellings that are also ordinary word-parts (הא וו פה
+     תו מם הוד) match only as the whole token: בתו "his daughter"
+     is not Tav, ממנו "from him" is not Mem, שפה "language" is
+     not Pe. Cheth matches חית only (להחית is root חיה, to keep
+     alive). Da'at matches הדעת, the noun "the knowledge", only —
+     לדעת "to know" is the infinitive and is not counted. Ayin
+     takes no מ prefix (מעין "spring" is a different spelling).
+   - Presentation says exact spelling occurrence, never that the
+     verse intends the sefirah or letter name: בית is house,
+     עין is eye/spring, חסד is lovingkindness, as they stand. */
+const SEFIRAH_TERMS = [
+  {key:'Keter',brit:'Keter',pointed:'כֶּתֶר',core:'כתר'},
+  {key:'Chakhmah',brit:'Chokhmah',pointed:'חָכְמָה',core:'חכמה'},
+  {key:'Binah',brit:'Binah',pointed:'בִּינָה',core:'בינה'},
+  {key:'Chesed',brit:'Chesed',pointed:'חֶסֶד',core:'חסד'},
+  {key:'Gevurah',brit:'Gevurah',pointed:'גְּבוּרָה',core:'גבורה'},
+  {key:'Tiferet',brit:'Tiferet',pointed:'תִּפְאֶרֶת',core:'תפארת'},
+  {key:'Netzach',brit:'Netzach',pointed:'נֶצַח',core:'נצח'},
+  {key:'Hod',brit:'Hod',pointed:'הוֹד',core:'הוד',exact:true},
+  {key:'Yesod',brit:'Yesod',pointed:'יְסוֹד',core:'יסוד'},
+  {key:'Malkhut',brit:'Malkhut',pointed:'מַלְכוּת',core:'מלכות'},
+  {key:'Daat',brit:'Da’at',pointed:'דַּעַת',core:'דעת',daat:true},
+];
+const LETTER_TERMS = [
+  ['Alef','Alef','אָלֶף','אלף'],['Bet','Beth','בֵּית','בית'],
+  ['Gimel','Gimel','גִּימֶל','גימל'],['Dalet','Daleth','דָּלֶת','דלת'],
+  ['He','He','הֵא','הא'],['Vav','Vav','וָו','וו'],
+  ['Zayin','Zayn','זַיִן','זין'],['Chet','Cheth','חֵית','חית'],
+  ['Tet','Teth','טֵית','טית'],['Yud','Yod','יוֹד','יוד'],
+  ['Kaf','Kaph','כַּף','כף'],['Lamed','Lamed','לָמֶד','למד'],
+  ['Mem','Mem','מֵם','מם'],['Nun','Nun','נוּן','נון'],
+  ['Samekh','Samekh','סָמֶךְ','סמך'],['Ayin','Ayin','עַיִן','עין'],
+  ['Peh','Pe','פֶּה','פה'],['Tzadi','Tzaddi','צַדִּי','צדי'],
+  ['Kuf','Qoph','קוֹף','קוף'],['Resh','Resh','רֵישׁ','ריש'],
+  ['Shin','Shin','שִׁין','שין'],['Tav','Tav','תָּו','תו'],
+].map(([key,brit,pointed,core]) => ({key,brit,pointed,core,
+  exact:['He','Vav','Mem','Peh','Tav'].includes(key)}));
+const FINALS = {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const normHe = (s) => s.replace(/&[a-z]+;/g,' ').replace(/\{[^}]*\}/g,' ')
+  .replace(/[־׀׃]/g,' ').replace(/[֑-ׇ]/g,'')
+  .replace(/[ךםןףץ]/g,(c)=>FINALS[c]);
+const PREFIXES = ['וה','וב','ול','ומ','וכ','וש','ו','ה','ב','ל','מ','כ','ש',''];
+const SUFFIXES = ['יכם','יהם','יהן','ינו','כם','כן','הם','הן','ים','ות','יו','יה','יך','תי','נו','תם','תן','י','ך','ה','ו','ת','']
+  .map((s)=>normHe(s));
+function termVariants(term) {
+  const core = normHe(term.core);
+  if (term.exact) return new Set([core]);
+  const cores = core.endsWith('ה') ? [core, core.slice(0,-1)+'ת'] : [core];
+  const out = new Set();
+  for (const p of PREFIXES) {
+    if (term.key === 'Ayin' && p.includes('מ')) continue;
+    if (term.daat && !['ה','וה'].includes(p)) continue;
+    if (term.key === 'Chet' && !['','ה','וה','ו'].includes(p)) continue;
+    for (const c of cores)
+      for (const suf of (term.key === 'Chet' || term.daat) ? [''] : SUFFIXES)
+        out.add(p + c + suf);
+  }
+  if (term.key === 'Samekh') out.add('סמכתיו'); /* סְמַכְתִּיו, Gen 27:37 */
+  return out;
+}
+for (const t of [...SEFIRAH_TERMS, ...LETTER_TERMS]) t.variants = termVariants(t);
+const pointedForm = (tok) => tok.replace(/&[a-z]+;/g,'').replace(/\{[^}]*\}/g,'')
+  .replace(/[֑-ֿ֯׀׃]/g,'').replace(/[ךםןףץ](?=[֑-ׇ])/g,(c)=>c);
+function verseHits(he) {
+  const hits = [];
+  const parts = he.split(/(\s+|־)/);
+  parts.forEach((part, idx) => {
+    if (!part || /^\s+$/.test(part) || part === '־') return;
+    const clean = part.replace(/׃$/,'');
+    const norm = normHe(clean).trim();
+    if (!norm) return;
+    for (const t of SEFIRAH_TERMS)
+      if (t.variants.has(norm)) hits.push({kind:'sefirah',term:t,part:idx,form:pointedForm(clean)});
+    for (const t of LETTER_TERMS)
+      if (t.variants.has(norm)) hits.push({kind:'letter',term:t,part:idx,form:pointedForm(clean)});
+  });
+  return {parts, hits};
+}
+const layersOn = {names:true, sefirot:true, letters:true};
+function studyLine(verse) {
+  const {parts, hits} = verseHits(verse.he);
+  const shown = hits.filter((h) => h.kind === 'sefirah' ? layersOn.sefirot : layersOn.letters);
+  if (!shown.length) return '';
+  const byPart = {};
+  for (const h of shown) (byPart[h.part] = byPart[h.part] || []).push(h);
+  let heHtml = '';
+  parts.forEach((part, idx) => {
+    if (/^\s+$/.test(part)) { heHtml += ' '; return; }
+    if (part === '־') { heHtml += '־'; return; }
+    const clean = part.replace(/&[a-z]+;/g,'').replace(/\{[^}]*\}/g,'');
+    if (!clean) return;
+    const hs = byPart[idx];
+    if (!hs) heHtml += esc(pointedForm(clean));
+    else {
+      const kind = hs.some((h)=>h.kind==='sefirah') ? 'sefirah' : 'letter';
+      heHtml += `<mark class="hit hit-${kind}${hs[0].term.daat ? ' hit-daat' : ''}">${esc(pointedForm(clean))}</mark>`;
+    }
+  });
+  const chips = shown.map((h) => {
+    const t = h.term;
+    const label = h.kind === 'sefirah'
+      ? (t.daat ? 'Da’at — hidden, dashed' : 'Sefirah')
+      : `Letter ${LETTERS[t.key].glyph} · ${LETTERS[t.key].prop}`;
+    return `<button type="button" class="mark-chip mark-${h.kind}${t.daat ? ' mark-daat' : ''}" data-kind="${h.kind}" data-key="${t.key}" aria-label="${esc(t.brit)} — open the Tree of Life"><strong>${esc(t.brit)}</strong> <span class="he" dir="rtl">${esc(t.pointed)}</span><span class="mark-form">in <span class="he" dir="rtl">${esc(h.form)}</span></span><span class="mark-label">${esc(label)}</span></button>`;
+  }).join('');
+  return `<span class="study"><span class="study-he" lang="he" dir="rtl">${heHtml}</span><span class="study-chips">${chips}</span></span>`;
+}
+function openSefirah(key) {
+  const t = SEFIRAH_TERMS.find((x)=>x.key===key);
+  const sf = SEFIROT.find((x)=>x.name===key);
+  $('#sheet-title').innerHTML = `${esc(t.brit)} <span class="he" dir="rtl">${esc(t.pointed)}</span>`;
+  $('#sheet-gates').textContent = t.daat
+    ? 'Da’at — hidden, dashed; not counted among the ten'
+    : `Sefirah · ${sf.body}${sf.divine ? ' · ' + sf.divine.name : ''}`;
+  $('#tree').innerHTML = treeSVG([], '', key);
+  $('#gate-props').innerHTML = `<li><strong>${esc(t.brit)}</strong> <span class="he" dir="rtl">${esc(t.pointed)}</span> <span class="prop">— exact spelling occurrence in Genesis</span></li>`;
+  showSheet();
+}
+function openLetter(key) {
+  const t = LETTER_TERMS.find((x)=>x.key===key);
+  const r = LETTERS[key];
+  $('#sheet-title').innerHTML = `${esc(t.brit)} <span class="he" dir="rtl">${esc(t.pointed)}</span>`;
+  $('#sheet-gates').textContent = `${r.glyph} · ${r.prop}`;
+  $('#tree').innerHTML = treeSVG([key], '');
+  $('#gate-props').innerHTML = `<li><span class="num">1</span><strong>${r.brit}</strong> <span class="he" dir="rtl">${r.pointed}</span> <span class="prop">— ${r.prop}</span></li>`;
+  showSheet();
+}
+function showSheet() {
+  const sheet = $('#sheet');
+  sheet.classList.remove('closing');
+  sheet.hidden = false;
+  sheet.querySelector('.sheet-inner').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  $('#sheet-close').focus();
+}
+
 let current = 1;
 let gridOpen = window.matchMedia('(min-width: 701px)').matches;
 
@@ -262,10 +409,17 @@ function render(chapter, scroll = true) {
   data.verses.forEach((verse, i) => {
     html += `<p class="verse"><span class="vnum">${i + 1}<span class="vnum-he" lang="he" dir="rtl" aria-hidden="true">${hebrewNumeral(i + 1)}</span></span>`;
     for (const seg of verse.segments) {
-      if (seg.length === 1 || !seg[1]) html += esc(seg[0]);
+      if (seg.length === 1 || !seg[1] || !layersOn.names) html += esc(seg[0]);
       else html += `<button type="button" class="name" data-en="${esc(seg[1])}" data-he="${esc(seg[2])}" aria-label="${esc(seg[1])} — open the Tree of Life"><span class="he" dir="rtl">${esc(seg[2])}</span> ${esc(seg[0])}</button>`;
     }
-    html += '</p>';
+    html += studyLine(verse) + '</p>';
+  });
+  const counts = {sefirot:0, letters:0};
+  for (const verse of data.verses)
+    for (const h of verseHits(verse.he).hits)
+      counts[h.kind === 'sefirah' ? 'sefirot' : 'letters']++;
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    el.textContent = counts[el.dataset.count] ? `· ${counts[el.dataset.count]}` : '· 0';
   });
   const reader = $('#reader');
   reader.innerHTML = html;
@@ -276,8 +430,23 @@ function render(chapter, scroll = true) {
   history.replaceState(null, '', '#genesis-' + current);
 }
 $('#reader').addEventListener('click', (e) => {
+  const chip = e.target.closest('.mark-chip');
+  if (chip) {
+    if (chip.dataset.kind === 'sefirah') openSefirah(chip.dataset.key);
+    else openLetter(chip.dataset.key);
+    return;
+  }
   const btn = e.target.closest('.name');
   if (btn) openName(btn.dataset.en, btn.dataset.he);
+});
+document.querySelectorAll('.layer-toggle').forEach((b) => {
+  b.addEventListener('click', () => {
+    const layer = b.dataset.layer;
+    layersOn[layer] = !layersOn[layer];
+    b.classList.toggle('is-on', layersOn[layer]);
+    b.setAttribute('aria-pressed', String(layersOn[layer]));
+    render(current, false);
+  });
 });
 
 /* Chapter tiles: ten to a row on desktop, as in the Cambridge
