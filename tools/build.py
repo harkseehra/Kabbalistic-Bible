@@ -1,33 +1,35 @@
 #!/usr/bin/env python3
-"""Fetch Genesis (Sefaria) and convert names: English story, Hebrew names inline.
+"""Fetch Genesis and Exodus (Sefaria) and convert names: English story, Hebrew names inline.
 Name detection: capitalised English tokens; Hebrew pointed form matched from the
 same verse by consonantal transliteration similarity. Divine names by rule.
-Output: assets/data.js  (window.GENESIS, window.NAMES)"""
+Output: assets/data.js  (window.GENESIS, window.EXODUS, window.NAMES)"""
 import json, re, unicodedata, urllib.request, difflib, collections, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-def fetch(ch, lang):
-    url = f"https://www.sefaria.org/api/v3/texts/Genesis.{ch}?version={lang}&return_format=text_only"
+def fetch(book, ch, lang):
+    url = f"https://www.sefaria.org/api/v3/texts/{book}.{ch}?version={lang}&return_format=text_only"
     with urllib.request.urlopen(url, timeout=60) as r:
         return json.load(r)["versions"][0]["text"]
 
-import os
-CACHE = ROOT / "tools" / "genesis-cache.json"
-if CACHE.exists():
-    chapters = json.loads(CACHE.read_text(encoding="utf-8"))
-    # strip prior conversion
-    for c in chapters:
-        for v in c["verses"]:
-            if "segments" in v:
-                v["en"] = "".join(seg[0] for seg in v.pop("segments"))
-else:
+BOOKS = [("Genesis", 50), ("Exodus", 40)]
+def load_book(book, nch):
+    cache = ROOT / "tools" / f"{book.lower()}-cache.json"
+    if cache.exists():
+        chapters = json.loads(cache.read_text(encoding="utf-8"))
+        for c in chapters:
+            for v in c["verses"]:
+                if "segments" in v:
+                    v["en"] = "".join(seg[0] for seg in v.pop("segments"))
+        return chapters
     chapters = []
-    for ch in range(1, 51):
-        en, he = fetch(ch, "english"), fetch(ch, "hebrew")
-        assert len(en) == len(he), (ch, len(en), len(he))
+    for ch in range(1, nch + 1):
+        en, he = fetch(book, ch, "english"), fetch(book, ch, "hebrew")
+        assert len(en) == len(he), (book, ch, len(en), len(he))
         chapters.append({"chapter": ch, "verses": [{"en": e.strip(), "he": h.strip()} for e, h in zip(en, he)]})
-        print(ch, len(en))
-    CACHE.write_text(json.dumps(chapters, ensure_ascii=False), encoding="utf-8")
+        print(book, ch, len(en))
+    cache.write_text(json.dumps(chapters, ensure_ascii=False), encoding="utf-8")
+    return chapters
+books = {book: load_book(book, nch) for book, nch in BOOKS}
 
 NIKKUD = re.compile(r"[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]")
 def bare(w): return NIKKUD.sub("", w).replace("־", " ").strip(".,:;׃")
@@ -60,6 +62,27 @@ CURATED = {
  "Goshen":"גֹּשֶׁן","Nile":"יְאֹר","Midianites":"מִדְיָנִים","Ishmaelites":"יִשְׁמְעֵאלִים",
  "El":"אֵל","Shaddai":"שַׁדַּי","Elohim":"אֱלֹהִים",
 }
+CURATED_EXODUS = {
+ "Moses":"מֹשֶׁה","Aaron":"אַהֲרֹן","Miriam":"מִרְיָם","Joshua":"יְהוֹשֻׁעַ",
+ "Jethro":"יִתְרוֹ","Reuel":"רְעוּאֵל","Zipporah":"צִפֹּרָה","Gershom":"גֵּרְשֹׁם",
+ "Eliezer":"אֱלִיעֶזֶר","Shiphrah":"שִׁפְרָה","Puah":"פּוּעָה","Hur":"חוּר",
+ "Bezalel":"בְּצַלְאֵל","Oholiab":"אָהֳלִיאָב","Uri":"אוּרִי","Ahisamach":"אֲחִיסָמָךְ",
+ "Nadab":"נָדָב","Abihu":"אֲבִיהוּא","Eleazar":"אֶלְעָזָר","Ithamar":"אִיתָמָר",
+ "Amram":"עַמְרָם","Jochebed":"יוֹכֶבֶד","Kohath":"קְהָת","Gershon":"גֵּרְשׁוֹן",
+ "Merari":"מְרָרִי","Izhar":"יִצְהָר","Hebron":"חֶבְרוֹן","Uzziel":"עֻזִּיאֵל",
+ "Korah":"קֹרַח","Elisheba":"אֱלִישֶׁבַע","Amminadab":"עַמִּינָדָב","Nahshon":"נַחְשׁוֹן",
+ "Phinehas":"פִּינְחָס","Putiel":"פּוּטִיאֵל","Sinai":"סִינַי","Horeb":"חֹרֵב",
+ "Amalek":"עֲמָלֵק","Midian":"מִדְיָן","Pithom":"פִּתֹם","Raamses":"רַעַמְסֵס",
+ "Rameses":"רַעַמְסֵס","Succoth":"סֻכֹּת","Etham":"אֵתָם","Migdol":"מִגְדֹּל",
+ "Marah":"מָרָה","Elim":"אֵילִם","Rephidim":"רְפִידִים","Massah":"מַסָּה",
+ "Meribah":"מְרִיבָה","Shur":"שׁוּר","Sin":"סִין","Abib":"אָבִיב",
+ "Israelites":"יִשְׂרָאֵל","Israelite":"יִשְׂרָאֵל","Egyptians":"מִצְרִים",
+ "Egyptian":"מִצְרִי","Hebrews":"עִבְרִים","Hebrew":"עִבְרִי","Levites":"לְוִיִּם",
+ "Levite":"לֵוִי","Canaanites":"כְּנַעֲנִי","Canaanite":"כְּנַעֲנִי",
+ "Hittites":"חִתִּי","Hivites":"חִוִּי","Amorites":"אֱמֹרִי","Jebusites":"יְבוּסִי",
+ "Perizzites":"פְּרִזִּי","Philistia":"פְּלֶשֶׁת","Edom":"אֱדוֹם","Moab":"מוֹאָב",
+ "Ehyeh":"אֶהְיֶה","Ehyeh-Asher":"אֶהְיֶה אֲשֶׁר אֶהְיֶה","Jether":"יֶתֶר","Zichri":"זִכְרִי","Mahli":"מַחְלִי","Mushi":"מוּשִׁי","Carmi":"כַּרְמִי","Saul":"שָׁאוּל","Elkanah":"אֶלְקָנָה","Abiasaph":"אֲבִיאָסָף","Assir":"אַסִּיר","Libni":"לִבְנִי","Shimei":"שִׁמְעִי","Nepheg":"נֶפֶג","Mishael":"מִישָׁאֵל","Elzaphan":"אֶלְצָפָן","Sithri":"סִתְרִי","Zohar":"צוֹחַר","Jamin":"יָמִין","Yah":"יָהּ","Adonai":"אֲדֹנָי","Urim":"אוּרִים","Thummim":"תֻּמִּים",
+}
 STOP = set("""The And But For When Then Thus Now So If As At By In On Of To From With Without After Before
 He She It They We You I His Her Their My Your Our Me Him Them Us This That These Those There Here
 God LORD Eternal One Two Three Four Five Six Seven Eight Nine Ten First Second Third
@@ -73,6 +96,7 @@ Good Evil Great Small Young Old New Long High Low Full Empty""".split())
 # God / LORD handled by divine rule below, not STOP in practice.
 STOP |= set("About Beware Bury Come Like More Raise Until Valley Very Whose Into Most Angel Away Back Down Up Out Over Under Again Once Twice Now Then Here There Where Why How What Who Whom Which While During Between Through Against Toward Upon Within Without Behind Beyond Beside Among Along Across Around Behind Below Above After Before Since Because Although Though Unless Whether Either Neither Both Few Many Much Several Own Same Than Too Very Just Only Even Also Still Already Always Never Often Sometimes Together Apart Away Far Near".split())
 STOP.discard("God"); STOP.discard("LORD"); STOP.discard("Eternal")
+STOP_EXODUS = set("Pi Make Take Set Till Having Ark See Hold Say Inside Everyone Write Put Ever Tabernacle Tent Meeting Pact Presence Sovereign Feast Holy Unleavened Bread Ingathering Weeks Passover Commandments Teaching Destroyer Warrior Awesome Impassioned Deity Holies Reeds Mount Human Myself Self Mine Anyone Whoever Nevertheless Moreover Therefore Afterward Throughout Thereupon Indeed Blessed Honor Keep Remember Slaughter Consecrate Dedicate Pardon Forgive Locusts Ruthlessly Clearly Heavy Leaving Depart Advance Bake Eat Give Pass Strike Inscribe Station Carve Suspend Cut Add Beat Hurry Alas Look Remove Cast Bring Plead Lead Early Tomorrow Overlay Hang Mark Next Six Seven Ten Three Five Two One".split())
 
 names = {}   # english -> {hebrew, count}
 def register(en, he):
@@ -80,56 +104,60 @@ def register(en, he):
     names[en]["count"] += 1
 
 TOKEN = re.compile(r"[A-Z][a-z]+(?:-[A-Z][a-z]+)?")
-for chap in chapters:
-    for verse in chap["verses"]:
-        en, he = verse["en"], verse["he"]
-        he_tokens = [t for t in re.split(r"\s+", he) if bare(t)]
-        segments = []  # (text, name_en or None)
-        pos = 0
-        for m in TOKEN.finditer(en):
-            word = m.group(0)
-            # sentence-initial capitalisation of a common word
-            before = en[:m.start()].rstrip()
-            sentence_start = (not before) or before[-1] in ".—:;“\""
-            if word in STOP or (sentence_start and word.lower() in {s.lower() for s in STOP}):
-                continue
-            if sentence_start and word not in CURATED and word not in ("God", "LORD"):
-                # keep only if it also appears capitalised mid-sentence somewhere (checked later pass)
-                pass
-            he_form = None
-            if word == "God":
-                he_form = "יְהוָה" if "יְהוָ" in he or "יהוה" in bare(he) else "אֱלֹהִים"
-                word_disp = "Elohim" if he_form == "אֱלֹהִים" else "YHWH"
-            elif word == "LORD" or word == "Eternal":
-                he_form, word_disp = "יְהוָה", "YHWH"
-            elif word in CURATED:
-                he_form, word_disp = CURATED[word], word
-            else:
-                word_disp = word
-                target = en_skel(word)
-                best, score = None, 0.0
-                for t in he_tokens:
-                    sk = skeleton(t)
-                    if not sk: continue
-                    sk2 = sk.replace("b", "v").replace("p", "f")
-                    s = max(difflib.SequenceMatcher(None, target, x).ratio() for x in (sk, sk2))
-                    if s > score: best, score = t, s
-                if best and score >= 0.62:
-                    he_form = bare(best) if False else re.sub(r"[\u0591-\u05af]", "", best).strip(".,:;׃")
-                else:
-                    continue
-            if m.start() > pos: segments.append([en[pos:m.start()], None])
-            segments.append([word, word_disp, he_form])
-            pos = m.end()
-            register(word_disp, he_form)
-        if pos < len(en): segments.append([en[pos:], None])
-        verse["segments"] = segments
-        del verse["en"]
+for book, chapters in books.items():
+  curated = {**CURATED, **CURATED_EXODUS} if book == "Exodus" else CURATED
+  stop = STOP | STOP_EXODUS if book == "Exodus" else STOP
+  for chap in chapters:
+      for verse in chap["verses"]:
+          en, he = verse["en"], verse["he"]
+          he_tokens = [t for t in re.split(r"\s+", he) if bare(t)]
+          segments = []  # (text, name_en or None)
+          pos = 0
+          for m in TOKEN.finditer(en):
+              word = m.group(0)
+              # sentence-initial capitalisation of a common word
+              before = en[:m.start()].rstrip()
+              sentence_start = (not before) or before[-1] in ".—:;“\""
+              if word in stop or (sentence_start and word.lower() in {s.lower() for s in stop}):
+                  continue
+              if sentence_start and word not in curated and word not in ("God", "LORD"):
+                  # keep only if it also appears capitalised mid-sentence somewhere (checked later pass)
+                  pass
+              he_form = None
+              if word == "God":
+                  he_form = "יְהוָה" if "יְהוָ" in he or "יהוה" in bare(he) else "אֱלֹהִים"
+                  word_disp = "Elohim" if he_form == "אֱלֹהִים" else "YHWH"
+              elif word == "LORD" or word == "Eternal":
+                  he_form, word_disp = "יְהוָה", "YHWH"
+              elif word in curated:
+                  he_form, word_disp = curated[word], word
+              else:
+                  word_disp = word
+                  target = en_skel(word)
+                  best, score = None, 0.0
+                  for t in he_tokens:
+                      sk = skeleton(t)
+                      if not sk: continue
+                      sk2 = sk.replace("b", "v").replace("p", "f")
+                      s = max(difflib.SequenceMatcher(None, target, x).ratio() for x in (sk, sk2))
+                      if s > score: best, score = t, s
+                  if best and score >= 0.62:
+                      he_form = bare(best) if False else re.sub(r"[\u0591-\u05af]", "", best).strip(".,:;׃")
+                  else:
+                      continue
+              if m.start() > pos: segments.append([en[pos:m.start()], None])
+              segments.append([word, word_disp, he_form])
+              pos = m.end()
+              register(word_disp, he_form)
+          if pos < len(en): segments.append([en[pos:], None])
+          verse["segments"] = segments
+          del verse["en"]
 
 out = ROOT / "assets" / "data.js"
-out.write_text("window.GENESIS=" + json.dumps(chapters, ensure_ascii=False) +
+out.write_text("window.GENESIS=" + json.dumps(books["Genesis"], ensure_ascii=False) +
+               ";\nwindow.EXODUS=" + json.dumps(books["Exodus"], ensure_ascii=False) +
                ";\nwindow.NAMES=" + json.dumps(names, ensure_ascii=False) + ";\n", encoding="utf-8")
-total_verses = sum(len(c["verses"]) for c in chapters)
-print("chapters", len(chapters), "verses", total_verses, "names", len(names),
-      "appearances", sum(v["count"] for v in names.values()))
+for book, chapters in books.items():
+    print(book, "chapters", len(chapters), "verses", sum(len(c["verses"]) for c in chapters))
+print("names", len(names), "appearances", sum(v["count"] for v in names.values()))
 print(sorted(names.items(), key=lambda kv: -kv[1]["count"])[:15])

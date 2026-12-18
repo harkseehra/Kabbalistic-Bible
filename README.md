@@ -1,6 +1,6 @@
 # Kabbalistic Bible — Hebrew and English
 
-Genesis in English, the names standing in their original pointed Hebrew
+Genesis and Exodus in English, the names standing in their original pointed Hebrew
 inside the line (אָדָם Adam). Chapter and verse numbers stand in English
 and Hebrew together (Genesis 24 כ״ד, verse 15 ט״ו) — the letters are the
 numbers. Touch a name and the Tree of Life opens
