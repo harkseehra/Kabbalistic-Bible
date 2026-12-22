@@ -1272,7 +1272,6 @@ body { font-family: var(--font-reading); }
   .verse { font-size: 1.08rem; padding-left: 6px; }
 }
 .brand h1, .chapter-title, .book-index-title { font-weight: 600; }
-.nav-bible, 
 /* Nouns layer: simple nouns in the line, bronze against the
    green name chips, red sefirot and navy letters. */
 :root { --noun: #9a6206; --noun-tint: rgba(212,160,32,0.13); --noun-tint-press: rgba(212,160,32,0.24); }

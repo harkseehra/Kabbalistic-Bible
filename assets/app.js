@@ -302,7 +302,7 @@ function termVariants(term) {
 }
 for (const t of [...SEFIRAH_TERMS, ...LETTER_TERMS]) t.variants = termVariants(t);
 const pointedForm = (tok) => tok.replace(/&[a-z]+;/g,'').replace(/\{[^}]*\}/g,'')
-  .replace(/[֑-ֿ֯׀׃]/g,'').replace(/[ךםןףץ](?=[֑-ׇ])/g,(c)=>c);
+  .replace(/[֑-ֿ֯׀׃]/g,'');
 function verseHits(he) {
   const hits = [];
   const parts = he.replace(/&[a-z]+;/g,' ').split(/(\s+|־|׀)/);
@@ -522,7 +522,7 @@ function openNoun(english, base, form) {
    the dictionary gloss stands, labelled as a gloss — alignment
    is never invented. */
 const TERM_GLOSS = {
-  Keter:['crown'], Chakhmah:['wisdom'], Binah:['understanding','discernment'],
+  Keter:['crown'], Chokhmah:['wisdom'], Binah:['understanding','discernment'],
   Chesed:['lovingkindness','steadfast love','kindness','loyally','loyalty','graciously','favor'],
   Gevurah:['might','power'], Tiferet:['glory','beauty'], Netzach:['victory','endurance'],
   Hod:['majesty','splendor'], Yesod:['foundation'], Malkhut:['kingship','kingdom','royalty'],
