@@ -302,7 +302,7 @@ function termVariants(term) {
 }
 for (const t of [...SEFIRAH_TERMS, ...LETTER_TERMS]) t.variants = termVariants(t);
 const pointedForm = (tok) => tok.replace(/&[a-z]+;/g,'').replace(/\{[^}]*\}/g,'')
-  .replace(/[֑-ֿ֯׀׃]/g,'');
+  .replace(/[֑-ֿ֯׀׃]/g,'').replace(/[ךםןףץ](?=[֑-ׇ])/g,(c)=>c);
 function verseHits(he) {
   const hits = [];
   const parts = he.replace(/&[a-z]+;/g,' ').split(/(\s+|־|׀)/);
@@ -522,7 +522,7 @@ function openNoun(english, base, form) {
    the dictionary gloss stands, labelled as a gloss — alignment
    is never invented. */
 const TERM_GLOSS = {
-  Keter:['crown'], Chokhmah:['wisdom'], Binah:['understanding','discernment'],
+  Keter:['crown'], Chakhmah:['wisdom'], Binah:['understanding','discernment'],
   Chesed:['lovingkindness','steadfast love','kindness','loyally','loyalty','graciously','favor'],
   Gevurah:['might','power'], Tiferet:['glory','beauty'], Netzach:['victory','endurance'],
   Hod:['majesty','splendor'], Yesod:['foundation'], Malkhut:['kingship','kingdom','royalty'],
@@ -612,6 +612,58 @@ function showSheet() {
   $('#sheet-close').focus();
 }
 
+/* ---- Prayer layer, Genesis 1 only (General, 23 Dec 2026) ----
+   The alphabet assignment of the Prayer on Kabbalistic
+   Meditations, same order 1 Keter -> 32 Tau, set alongside the
+   full Sefaria JPS verse. Plain marker only: red direction
+   square with the Prayer number, pointed Hebrew, British name.
+   No act text, no organ, no class, no map. This is the Prayer
+   assignment, distinct from the spelling-occurrence study line
+   below it (e.g. 1:25 Prayer Resh; Cheth spelling in חַיַּת).
+   Verses 1:13, 1:15, 1:19, 1:23, 1:30 carry no step. */
+const PRAYER_GENESIS1 = {
+  1:[{n:1,kind:'sefirah',key:'Keter',brit:'Keter',pointed:'כֶּתֶר'}],
+  2:[{n:2,kind:'letter',key:'He',brit:'He',pointed:'הֵא'}],
+  3:[{n:3,kind:'sefirah',key:'Chakhmah',brit:'Chokhmah',pointed:'חָכְמָה'}],
+  4:[{n:4,kind:'letter',key:'Bet',brit:'Beth',pointed:'בֵּית'},
+     {n:5,kind:'letter',key:'Vav',brit:'Vau',pointed:'וָו'}],
+  5:[{n:6,kind:'letter',key:'Zayin',brit:'Zayin',pointed:'זַיִן'}],
+  6:[{n:7,kind:'sefirah',key:'Binah',brit:'Binah',pointed:'בִּינָה'}],
+  7:[{n:8,kind:'letter',key:'Alef',brit:'Alef',pointed:'אָלֶף'}],
+  8:[{n:9,kind:'letter',key:'Chet',brit:'Cheth',pointed:'חֵית'}],
+  9:[{n:10,kind:'sefirah',key:'Chesed',brit:'Chesed',pointed:'חֶסֶד'}],
+  10:[{n:11,kind:'letter',key:'Tet',brit:'Teth',pointed:'טֵית'},
+      {n:12,kind:'letter',key:'Gimel',brit:'Gimel',pointed:'גִּימֶל'}],
+  11:[{n:13,kind:'sefirah',key:'Gevurah',brit:'Gevurah',pointed:'גְּבוּרָה'}],
+  12:[{n:14,kind:'letter',key:'Dalet',brit:'Daleth',pointed:'דָּלֶת'}],
+  14:[{n:15,kind:'sefirah',key:'Tiferet',brit:'Tiferet',pointed:'תִּפְאֶרֶת'}],
+  16:[{n:16,kind:'letter',key:'Mem',brit:'Mem',pointed:'מֵם'}],
+  17:[{n:17,kind:'letter',key:'Yud',brit:'Yod',pointed:'יוּד'}],
+  18:[{n:18,kind:'letter',key:'Kaf',brit:'Kaph',pointed:'כַּף'}],
+  20:[{n:19,kind:'sefirah',key:'Netzach',brit:'Netzach',pointed:'נֶצַח'}],
+  21:[{n:20,kind:'letter',key:'Lamed',brit:'Lamed',pointed:'לָמֶד'},
+      {n:21,kind:'letter',key:'Peh',brit:'Pe',pointed:'פֵּא'}],
+  22:[{n:22,kind:'letter',key:'Nun',brit:'Nun',pointed:'נוּן'}],
+  24:[{n:23,kind:'sefirah',key:'Hod',brit:'Hod',pointed:'הוֹד'}],
+  25:[{n:24,kind:'letter',key:'Shin',brit:'Shin',pointed:'שִׁין'},
+      {n:25,kind:'letter',key:'Resh',brit:'Resh',pointed:'רֵישׁ'}],
+  26:[{n:26,kind:'sefirah',key:'Yesod',brit:'Yesod',pointed:'יְסוֹד'}],
+  27:[{n:27,kind:'letter',key:'Samekh',brit:'Samekh',pointed:'סָמֶךְ'},
+      {n:28,kind:'letter',key:'Ayin',brit:'Ayin',pointed:'עַיִן'}],
+  28:[{n:29,kind:'letter',key:'Tzadi',brit:'Tzaddi',pointed:'צָדִי'},
+      {n:30,kind:'sefirah',key:'Malkhut',brit:'Malkhut',pointed:'מַלְכוּת'}],
+  29:[{n:31,kind:'letter',key:'Kuf',brit:'Qoph',pointed:'קוּף'}],
+  31:[{n:32,kind:'letter',key:'Tav',brit:'Tau',pointed:'תָּו'}],
+};
+function prayerMarks(verseNum) {
+  const steps = PRAYER_GENESIS1[verseNum];
+  if (!steps) return '';
+  const marks = steps.map((s) =>
+    `<button type="button" class="prayer-mark" data-kind="${s.kind}" data-key="${s.key}" data-n="${s.n}" aria-label="Prayer ${s.n} — ${esc(s.brit)} — open the Tree of Life"><span class="prayer-square" aria-hidden="true">${s.n}</span><span class="he" dir="rtl">${esc(s.pointed)}</span><span class="prayer-name">${esc(s.brit)}</span></button>`
+  ).join('');
+  return `<span class="prayer-marks">${marks}</span>`;
+}
+
 const BOOKS = {
   genesis: {title:'Genesis', data:() => window.GENESIS},
   exodus: {title:'Exodus', data:() => window.EXODUS},
@@ -656,6 +708,7 @@ function render(chapter, scroll = true) {
       if (seg.length === 1 || !seg[1]) html += plainWithNouns(seg[0], segIdx, nouns);
       else html += `<button type="button" class="name" data-en="${esc(seg[1])}" data-he="${esc(seg[2])}" aria-label="${esc(seg[1])} — open the Tree of Life"><span class="he" dir="rtl">${esc(seg[2])}</span> ${esc(seg[0])}</button>`;
     });
+    if (currentBook === 'genesis' && current === 1) html += prayerMarks(i + 1);
     html += studyLine(verse) + '</p>';
   });
   const reader = $('#reader');
@@ -667,6 +720,12 @@ function render(chapter, scroll = true) {
   history.replaceState(null, '', '#' + currentBook + '-' + current);
 }
 $('#reader').addEventListener('click', (e) => {
+  const prayer = e.target.closest('.prayer-mark');
+  if (prayer) {
+    if (prayer.dataset.kind === 'sefirah') openSefirah(prayer.dataset.key, '', '', '');
+    else openLetter(prayer.dataset.key, '', '', '');
+    return;
+  }
   const chip = e.target.closest('.mark-chip');
   if (chip) {
     if (chip.dataset.kind === 'sefirah') openSefirah(chip.dataset.key, chip.dataset.form, chip.dataset.trans, chip.dataset.context);

@@ -1272,6 +1272,7 @@ body { font-family: var(--font-reading); }
   .verse { font-size: 1.08rem; padding-left: 6px; }
 }
 .brand h1, .chapter-title, .book-index-title { font-weight: 600; }
+.nav-bible, 
 /* Nouns layer: simple nouns in the line, bronze against the
    green name chips, red sefirot and navy letters. */
 :root { --noun: #9a6206; --noun-tint: rgba(212,160,32,0.13); --noun-tint-press: rgba(212,160,32,0.24); }
@@ -1290,3 +1291,31 @@ body { font-family: var(--font-reading); }
 .noun:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .noun .he { font-family: var(--font-hebrew); font-size: 1.06em; line-height: 1; color: var(--noun); }
 .mark-trans { font-style: italic; }
+
+/* Prayer layer, Genesis 1: plain marker alongside the verse —
+   red direction square with the Prayer number, pointed Hebrew,
+   British name. Nothing else. Square = direction, as on
+   Kabbalistic Meditations. */
+.prayer-marks { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 10px; }
+.prayer-mark {
+  display: inline-flex; align-items: center; gap: 0.55em;
+  font-family: var(--font-reading); font-size: 0.68em; line-height: 1.3;
+  color: var(--ink); background: transparent; border: 0;
+  padding: 4px 2px; cursor: pointer; border-radius: 4px;
+}
+.prayer-mark:hover .prayer-name { color: var(--red); }
+.prayer-mark:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.prayer-square {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.7em; height: 1.7em; flex: none;
+  background: var(--red); color: var(--paper);
+  font-family: var(--font-display); font-weight: 700; font-size: 0.92em;
+  line-height: 1; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+[data-theme="night"] .prayer-square { color: #18181F; }
+.prayer-mark .he { font-family: var(--font-hebrew); font-size: 1.28em; line-height: 1; }
+.prayer-name { letter-spacing: 0.02em; }
+@media (max-width: 700px) {
+  .prayer-marks { gap: 6px 20px; margin-top: 8px; }
+  .prayer-mark { font-size: 0.8em; }
+}
