@@ -1331,3 +1331,48 @@ body { font-family: var(--font-reading); }
   font-weight: 400;
   letter-spacing: 0.04em;
 }
+
+/* ===== Apple Quiet (General, Dec 28): universal day/night across
+   Meditations, Bible, Time. Inter everywhere, Redaction title only,
+   card padding 32, radius 20, section gap 64, 44px icon targets,
+   SF-style outline icons, motion 180-240ms ease-out interruptible.
+   Content and layout unchanged; quiet surfaces, no graph grid. ===== */
+:root{
+  --ink:#1d1d1f; --ink-dim:#6e6e73; --ink-bright:#000;
+  --paper:#f5f5f7; --paper-raised:#ffffff; --wash:#e8e8ed; --name-tint:rgba(180,35,42,.08); --name-tint-press:rgba(180,35,42,.16);
+  --rule:#d2d2d7; --card-edge:#d2d2d7; --accent:#b4232a; --accent-ink:#fff;
+  --paper-glass:rgba(245,245,247,.82); --grid-line:transparent; --grid-bg:none;
+  --icon-color:#1d1d1f; --hebrew-color:#1d1d1f;
+  --header-bg:rgba(245,245,247,.9); --header-ink:#1d1d1f;
+  --header-btn-bg:transparent; --header-btn-border:#d2d2d7;
+  --header-active-bg:#b4232a; --header-active-ink:#fff;
+  --font-serif:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --font-heading:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --font-sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --font-mono:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;
+  --card-pad:32px; --card-gap:24px; --card-inner-gap:24px;
+  --radius-sm:12px; --radius-card:20px; --section-gap:64px;
+  --ease-out:cubic-bezier(.25,.8,.35,1);
+  --theme-transition:background .22s var(--ease-out),color .22s var(--ease-out),border-color .22s var(--ease-out);
+  --label-ink:#b4232a; --info-ink:#1d1d1f;
+}
+[data-theme="night"]{
+  --ink:#f5f5f7; --ink-dim:#aeaeb2; --ink-bright:#fff;
+  --paper:#000000; --paper-raised:#1c1c1e; --wash:#2c2c2e;
+  --rule:#38383a; --card-edge:#38383a; --accent:#ff6961; --accent-ink:#000;
+  --paper-glass:rgba(0,0,0,.82); --grid-line:transparent; --grid-bg:none;
+  --icon-color:#f5f5f7; --hebrew-color:#f5f5f7;
+  --header-bg:rgba(0,0,0,.82); --header-ink:#f5f5f7;
+  --header-btn-border:#38383a; --header-active-bg:#ff6961; --header-active-ink:#000;
+  --label-ink:#ff8a80; --info-ink:#f5f5f7;
+}
+body{background-image:none}
+button,a[role="button"]{min-height:44px;border-radius:12px;transition:background .2s var(--ease-out),color .2s var(--ease-out),border-color .2s var(--ease-out),transform .2s var(--ease-out)}
+button:active{transform:scale(.98)}
+svg{stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){:root{--card-pad:24px;--section-gap:48px}}
+
+.brand,.topbar,header{backdrop-filter:saturate(180%) blur(20px)}
+
+/* Apple Quiet body face */
+html,body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
